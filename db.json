@@ -1,15 +1,288 @@
 {
-    "usuarios": [],
-    "cursos": [],
-    "alunos": [],
-    "professores": [],
-    "periodos": [],
-    "tccs": [],
-    "arquivos": [],
-    "salas": [],
+    "usuarios": [
+        {
+            "id": 1,
+            "nome": "Davi Coelho de Alvarenga",
+            "email": "davi.alvarenga@pucgo.edu.br",
+            "senha": "123",
+            "perfil": "ALUNO",
+            "ativo": true,
+            "criadoEm": "2026-11-20T10:00:00"
+        },
+        {
+            "id": 2,
+            "nome": "Daniel Carvalho",
+            "email": "daniel.carvalho@pucgo.edu.br",
+            "senha": "123",
+            "perfil": "ALUNO",
+            "ativo": true,
+            "criadoEm": "2026-11-20T10:05:00"
+        },
+        {
+            "id": 3,
+            "nome": "Rafael de Castro",
+            "email": "rafael.castro@pucgo.edu.br",
+            "senha": "123",
+            "perfil": "PROFESSOR",
+            "ativo": true,
+            "criadoEm": "2026-11-20T10:10:00"
+        },
+        {
+            "id": 4,
+            "nome": "Pedro Cardoso",
+            "email": "pedro.cardoso@pucgo.edu.br",
+            "senha": "123",
+            "perfil": "PROFESSOR",
+            "ativo": true,
+            "criadoEm": "2026-11-20T10:15:00"
+        },
+        {
+            "id": 5,
+            "nome": "Gabriel Renatinho",
+            "email": "gabriel.renatinho@pucgo.edu.br",
+            "senha": "123",
+            "perfil": "PROFESSOR",
+            "ativo": true,
+            "criadoEm": "2026-11-20T10:20:00"
+        },
+        {
+            "id": 6,
+            "nome": "Fernanda Costa",
+            "email": "fernanda.costa@pucgo.edu.br",
+            "senha": "123",
+            "perfil": "PROFESSOR",
+            "ativo": true,
+            "criadoEm": "2026-11-20T10:25:00"
+        },
+        {
+            "id": 7,
+            "nome": "Lucas Martins",
+            "email": "lucas.martins@pucgo.edu.br",
+            "senha": "123",
+            "perfil": "COORDENADOR",
+            "ativo": true,
+            "criadoEm": "2026-11-20T10:30:00"
+        }
+    ],
+    "cursos": [
+        {
+            "id": 1,
+            "nome": "Ciência da Computação",
+            "codigo": "CC",
+            "coordenadorId": 7
+        }
+    ],
+    "alunos": [
+        {
+            "id": 1,
+            "usuarioId": 1,
+            "cursoId": 1,
+            "matricula": "20241001"
+        },
+        {
+            "id": 2,
+            "usuarioId": 2,
+            "cursoId": 1,
+            "matricula": "20241002"
+        }
+    ],
+    "professores": [
+        {
+            "id": 1,
+            "usuarioId": 3,
+            "siape": "1234561",
+            "titulacao": "DOUTOR",
+            "areaAtuacao": "Engenharia de Software",
+            "externo": false,
+            "instituicaoOrigem": "PUC Goiás"
+        },
+        {
+            "id": 2,
+            "usuarioId": 4,
+            "siape": "1234562",
+            "titulacao": "MESTRE",
+            "areaAtuacao": "Sistemas Distribuídos",
+            "externo": false,
+            "instituicaoOrigem": "PUC Goiás"
+        },
+        {
+            "id": 3,
+            "usuarioId": 5,
+            "siape": "1234563",
+            "titulacao": "ESPECIALISTA",
+            "areaAtuacao": "Segurança da Informação",
+            "externo": false,
+            "instituicaoOrigem": "PUC Goiás"
+        },
+        {
+            "id": 4,
+            "usuarioId": 6,
+            "siape": "1234564",
+            "titulacao": "DOUTOR",
+            "areaAtuacao": "Inteligência Artificial",
+            "externo": true,
+            "instituicaoOrigem": "UFG"
+        }
+    ],
+    "periodos": [
+        {
+            "id": 1,
+            "descricao": "2026-2",
+            "inicioAgendamento": "2026-11-10",
+            "fimAgendamento": "2026-12-20",
+            "prazoEnvioPreBanca": "2026-12-08",
+            "prazoEnvioVersaoFinal": "2026-12-30"
+        }
+    ],
+    "tccs": [
+        {
+            "id": 1,
+            "alunoId": 1,
+            "orientadorId": 1,
+            "coorientadorId": 4,
+            "periodoId": 1,
+            "titulo": "Arquitetura de Microsserviços com Observabilidade Distribuída",
+            "resumo": "Estudo e implementação de uma plataforma distribuída utilizando mensageria assíncrona e telemetria para monitoramento de falhas em tempo real.",
+            "palavrasChave": "Microsserviços, Sistemas Distribuídos, Observabilidade, Docker",
+            "status": "AGENDADO",
+            "criadoEm": "2026-11-12T09:00:00"
+        },
+        {
+            "id": 2,
+            "alunoId": 2,
+            "orientadorId": 2,
+            "coorientadorId": null,
+            "periodoId": 1,
+            "titulo": "Sistema Web para Gestão de Clínicas de Psicologia",
+            "resumo": "Desenvolvimento de uma aplicação web focada na organização de prontuários eletrônicos, agendamentos e controle de atendimentos clínicos.",
+            "palavrasChave": "Engenharia de Software, React, TypeScript, Prontuário Eletrônico",
+            "status": "EM_ANDAMENTO",
+            "criadoEm": "2026-11-15T14:30:00"
+        }
+    ],
+    "arquivos": [
+        {
+            "id": 1,
+            "tccId": 1,
+            "enviadoPorId": 1,
+            "tipo": "PRE_BANCA",
+            "versao": 1,
+            "nomeOriginal": "tcc-davi-v1.pdf",
+            "caminhoStorage": "uploads/tcc-1/v1.pdf",
+            "mimeType": "application/pdf",
+            "tamanhoBytes": 2457600,
+            "hashSha256": "hash-simulado-1",
+            "enviadoEm": "2026-11-22T15:00:00",
+            "status": "APROVADO_ORIENTADOR",
+            "observacao": "Aprovado para banca"
+        },
+        {
+            "id": 2,
+            "tccId": 2,
+            "enviadoPorId": 2,
+            "tipo": "PRE_BANCA",
+            "versao": 1,
+            "nomeOriginal": "tcc-daniel-v1.pdf",
+            "caminhoStorage": "uploads/tcc-2/v1.pdf",
+            "mimeType": "application/pdf",
+            "tamanhoBytes": 1843200,
+            "hashSha256": "hash-simulado-2",
+            "enviadoEm": "2026-11-24T10:30:00",
+            "status": "REJEITADO",
+            "observacao": "Faltou o capítulo de metodologia"
+        },
+        {
+            "id": 3,
+            "tccId": 2,
+            "enviadoPorId": 2,
+            "tipo": "PRE_BANCA",
+            "versao": 2,
+            "nomeOriginal": "tcc-daniel-v2.pdf",
+            "caminhoStorage": "uploads/tcc-2/v2.pdf",
+            "mimeType": "application/pdf",
+            "tamanhoBytes": 2150400,
+            "hashSha256": "hash-simulado-3",
+            "enviadoEm": "2026-11-28T18:15:00",
+            "status": "PENDENTE",
+            "observacao": ""
+        }
+    ],
+    "salas": [
+        {
+            "id": 1,
+            "nome": "Sala 101",
+            "bloco": "Bloco B",
+            "capacidade": 40,
+            "possuiProjetor": true
+        },
+        {
+            "id": 2,
+            "nome": "Auditório I",
+            "bloco": "Bloco C",
+            "capacidade": 80,
+            "possuiProjetor": true
+        },
+        {
+            "id": 3,
+            "nome": "Sala 204",
+            "bloco": "Bloco D",
+            "capacidade": 30,
+            "possuiProjetor": false
+        }
+    ],
     "disponibilidades": [],
-    "bancas": [],
-    "membrosBanca": [],
+    "bancas": [
+        {
+            "id": 1,
+            "tccId": 1,
+            "salaId": 1,
+            "arquivoAvaliadoId": 1,
+            "dataHoraInicio": "2026-12-10T14:00:00",
+            "duracaoMinutos": 60,
+            "modalidade": "PRESENCIAL",
+            "linkRemoto": "",
+            "status": "CONFIRMADA",
+            "criadoEm": "2026-11-26T10:00:00"
+        },
+        {
+            "id": 2,
+            "tccId": 1,
+            "salaId": 2,
+            "arquivoAvaliadoId": 1,
+            "dataHoraInicio": "2026-12-12T16:00:00",
+            "duracaoMinutos": 60,
+            "modalidade": "PRESENCIAL",
+            "linkRemoto": "",
+            "status": "CANCELADA",
+            "criadoEm": "2026-11-24T09:00:00"
+        }
+    ],
+    "membrosBanca": [
+        {
+            "id": 1,
+            "bancaId": 1,
+            "professorId": 1,
+            "papel": "PRESIDENTE",
+            "statusConvite": "ACEITO",
+            "respondidoEm": "2026-11-26T11:30:00"
+        },
+        {
+            "id": 2,
+            "bancaId": 1,
+            "professorId": 2,
+            "papel": "AVALIADOR",
+            "statusConvite": "ACEITO",
+            "respondidoEm": "2026-11-27T09:15:00"
+        },
+        {
+            "id": 3,
+            "bancaId": 1,
+            "professorId": 3,
+            "papel": "SUPLENTE",
+            "statusConvite": "ACEITO",
+            "respondidoEm": "2026-11-28T14:45:00"
+        }
+    ],
     "avaliacoes": [],
     "atas": [],
     "notificacoes": []
