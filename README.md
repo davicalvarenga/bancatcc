@@ -7,7 +7,6 @@ Trabalho N2 de Técnicas de Construção de Software.
 ## Integrantes
 
 - Davi Coelho de Alvarenga
-- Rafael de Castro Noleto
 
 ## Como executar
 
