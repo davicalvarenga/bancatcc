@@ -10,6 +10,8 @@ export interface Avaliacao {
   exigeCorrecoes: boolean;
 }
 
+export type NovaAvaliacao = Omit<Avaliacao, 'id'>;
+
 export interface ResultadoCalculo {
   notaFinal: number;
   resultado: ResultadoBanca;

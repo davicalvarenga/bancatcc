@@ -24,3 +24,5 @@ export interface Banca {
   prazoCorrecoes?: string;
   criadoEm: string;
 }
+
+export type NovaBanca = Omit<Banca, 'id' | 'notaFinal' | 'resultado'>;

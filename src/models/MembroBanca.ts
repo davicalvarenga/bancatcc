@@ -10,3 +10,5 @@ export interface MembroBanca {
   statusConvite: StatusConvite;
   respondidoEm?: string;
 }
+
+export type NovoMembroBanca = Omit<MembroBanca, 'id'>;

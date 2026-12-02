@@ -5,3 +5,5 @@ export interface Sala {
   capacidade: number;
   possuiProjetor: boolean;
 }
+
+export type NovaSala = Omit<Sala, 'id'>;

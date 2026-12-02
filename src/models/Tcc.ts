@@ -19,3 +19,5 @@ export interface Tcc {
   status: StatusTcc;
   criadoEm: string;
 }
+
+export type NovoTcc = Omit<Tcc, 'id'>;

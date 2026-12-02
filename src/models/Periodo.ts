@@ -6,3 +6,5 @@ export interface Periodo {
   prazoEnvioPreBanca: string;
   prazoEnvioVersaoFinal: string;
 }
+
+export type NovoPeriodo = Omit<Periodo, 'id'>;

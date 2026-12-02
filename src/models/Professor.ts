@@ -9,3 +9,5 @@ export interface Professor {
   externo: boolean;
   instituicaoOrigem: string;
 }
+
+export type NovoProfessor = Omit<Professor, 'id'>;
