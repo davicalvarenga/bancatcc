@@ -1,14 +1,33 @@
-import { useEffect, useState } from 'react';
-import type { Sala } from '../models/Sala';
+import { useEffect, useState, type FormEvent } from 'react';
+import type { NovaSala, Sala } from '../models/Sala';
 import { salaService } from '../services/salaService';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
+import Input from '../components/Input';
+import Modal from '../components/Modal';
+import Select from '../components/Select';
 import Table from '../components/Table';
+
+const vazio: NovaSala = {
+  nome: '',
+  bloco: '',
+  capacidade: 0,
+  possuiProjetor: false,
+};
+
+type ErrosSala = Partial<Record<keyof NovaSala, string>>;
 
 export default function Salas() {
   const [salas, setSalas] = useState<Sala[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
+  const [sucesso, setSucesso] = useState('');
+
+  const [modalAberto, setModalAberto] = useState(false);
+  const [form, setForm] = useState<NovaSala>(vazio);
+  const [editandoId, setEditandoId] = useState<number | null>(null);
+  const [erros, setErros] = useState<ErrosSala>({});
+  const [erroModal, setErroModal] = useState('');
 
   async function carregar() {
     try {
@@ -24,12 +43,72 @@ export default function Salas() {
     carregar();
   }, []);
 
+  function validar(dados: NovaSala): ErrosSala {
+    const novosErros: ErrosSala = {};
+
+    if (!dados.nome.trim()) {
+      novosErros.nome = 'Informe o nome';
+    }
+
+    if (!dados.bloco.trim()) {
+      novosErros.bloco = 'Informe o bloco';
+    }
+
+    if (dados.capacidade <= 0 || !Number.isInteger(dados.capacidade)) {
+      novosErros.capacidade = 'Capacidade deve ser um número inteiro maior que zero';
+    }
+
+    return novosErros;
+  }
+
+  function abrirNovo() {
+    setForm(vazio);
+    setEditandoId(null);
+    setErros({});
+    setErroModal('');
+    setSucesso('');
+    setModalAberto(true);
+  }
+
+  function abrirEdicao(sala: Sala) {
+    const { id: _id, ...dados } = sala;
+    setForm(dados);
+    setEditandoId(sala.id);
+    setErros({});
+    setErroModal('');
+    setSucesso('');
+    setModalAberto(true);
+  }
+
+  async function salvar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const novosErros = validar(form);
+    setErros(novosErros);
+    if (Object.keys(novosErros).length > 0) return;
+
+    setErroModal('');
+    try {
+      if (editandoId === null) {
+        await salaService.criar(form);
+      } else {
+        await salaService.atualizar(editandoId, form);
+      }
+      setModalAberto(false);
+      setSucesso('Sala salva com sucesso');
+      await carregar();
+    } catch {
+      setErroModal('Não foi possível salvar a sala.');
+    }
+  }
+
   return (
     <div className="container py-4">
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2>Salas</h2>
-        <Button>Nova sala</Button>
+        <Button onClick={abrirNovo}>Nova sala</Button>
       </div>
+
+      {sucesso && <Alert variant="success">{sucesso}</Alert>}
 
       {carregando ? (
         <div className="spinner-border" role="status" />
@@ -44,9 +123,9 @@ export default function Salas() {
             { header: 'Capacidade', render: (s) => s.capacidade },
             { header: 'Projetor', render: (s) => (s.possuiProjetor ? 'Sim' : 'Não') },
           ]}
-          renderActions={() => (
+          renderActions={(s) => (
             <div className="d-flex gap-2">
-              <Button size="sm" variant="outline-primary">
+              <Button size="sm" variant="outline-primary" onClick={() => abrirEdicao(s)}>
                 Editar
               </Button>
               <Button size="sm" variant="danger">
@@ -56,6 +135,60 @@ export default function Salas() {
           )}
         />
       )}
+
+      <Modal
+        show={modalAberto}
+        title={editandoId === null ? 'Nova sala' : 'Editar sala'}
+        onClose={() => setModalAberto(false)}
+      >
+        {erroModal && <Alert variant="danger">{erroModal}</Alert>}
+
+        <form onSubmit={salvar}>
+          <Input
+            label="Nome"
+            name="nome"
+            value={form.nome}
+            onChange={(e) => setForm({ ...form, nome: e.target.value })}
+            error={erros.nome}
+          />
+
+          <Input
+            label="Bloco"
+            name="bloco"
+            value={form.bloco}
+            onChange={(e) => setForm({ ...form, bloco: e.target.value })}
+            error={erros.bloco}
+          />
+
+          <Input
+            label="Capacidade"
+            name="capacidade"
+            type="number"
+            value={form.capacidade}
+            onChange={(e) => setForm({ ...form, capacidade: Number(e.target.value) })}
+            error={erros.capacidade}
+          />
+
+          <Select
+            label="Possui projetor?"
+            name="possuiProjetor"
+            value={form.possuiProjetor ? 'true' : 'false'}
+            onChange={(e) => setForm({ ...form, possuiProjetor: e.target.value === 'true' })}
+            options={[
+              { value: 'true', label: 'Sim' },
+              { value: 'false', label: 'Não' },
+            ]}
+            error={erros.possuiProjetor}
+          />
+
+          <div className="d-flex justify-content-end gap-2">
+            <Button variant="secondary" onClick={() => setModalAberto(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit">Salvar</Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
