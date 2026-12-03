@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export type ButtonVariant =
   | 'primary'
@@ -13,23 +13,28 @@ export type ButtonVariant =
   | 'outline-secondary'
   | 'outline-danger';
 
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'sm' | 'lg';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  children: ReactNode;
 }
 
 export default function Button({
   variant = 'primary',
-  size = 'md',
+  size,
+  type = 'button',
   className = '',
   children,
   ...props
 }: ButtonProps) {
+  const sizeClass = size ? `btn-${size}` : '';
+
   return (
     <button
-      className={`btn btn-${variant} btn-${size} ${className}`.trim()}
+      type={type}
+      className={`btn btn-${variant} ${sizeClass} ${className}`.replace(/\s+/g, ' ').trim()}
       {...props}
     >
       {children}
