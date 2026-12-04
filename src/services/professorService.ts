@@ -1,8 +1,15 @@
 import { request } from './api';
-import type { Professor, NovoProfessor } from '../models/Professor';
+import type {
+  NovoProfessor,
+  Professor,
+  ProfessorComUsuario,
+} from '../models/Professor';
 
 export const professorService = {
   listar: () => request<Professor[]>('/professores'),
+
+  listarComUsuario: () =>
+    request<ProfessorComUsuario[]>('/professores?_expand=usuario'),
 
   buscarPorId: (id: number) => request<Professor>(`/professores/${id}`),
 

@@ -1,3 +1,5 @@
+import type { Usuario } from './Usuario';
+
 export type TitulacaoProfessor = 'ESPECIALISTA' | 'MESTRE' | 'DOUTOR';
 
 export interface Professor {
@@ -11,3 +13,5 @@ export interface Professor {
 }
 
 export type NovoProfessor = Omit<Professor, 'id'>;
+
+export type ProfessorComUsuario = Professor & { usuario: Usuario };

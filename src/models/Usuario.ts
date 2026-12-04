@@ -1,4 +1,4 @@
-export type PerfilUsuario = 'ALUNO' | 'PROFESSOR' | 'COORDENADOR';
+export type PerfilUsuario = 'ADMIN' | 'COORDENADOR' | 'PROFESSOR' | 'ALUNO';
 
 export interface Usuario {
   id: number;
@@ -9,3 +9,5 @@ export interface Usuario {
   ativo: boolean;
   criadoEm: string;
 }
+
+export type NovoUsuario = Omit<Usuario, 'id'>;
