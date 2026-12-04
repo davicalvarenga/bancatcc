@@ -1,4 +1,4 @@
-export type PerfilUsuario = 'ADMIN' | 'COORDENADOR' | 'PROFESSOR' | 'ALUNO';
+export type PerfilUsuario = 'ALUNO' | 'PROFESSOR' | 'COORDENADOR';
 
 export interface Usuario {
   id: number;
