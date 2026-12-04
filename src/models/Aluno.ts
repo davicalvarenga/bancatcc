@@ -1,13 +1,6 @@
-export type PerfilUsuario = 'ALUNO' | 'PROFESSOR' | 'COORDENADOR';
-
-export interface Usuario {
+export interface Aluno {
   id: number;
-  nome: string;
-  email: string;
-  senha: string;
-  perfil: PerfilUsuario;
-  ativo: boolean;
-  criadoEm: string;
+  usuarioId: number;
+  cursoId: number;
+  matricula: string;
 }
-
-export type NovoUsuario = Omit<Usuario, 'id'>;
