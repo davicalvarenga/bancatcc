@@ -133,7 +133,7 @@ export default function Salas() {
   }
 
   return (
-    <div className="container py-4">
+    <div className="py-4">
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2>Salas</h2>
         <Button onClick={abrirNovo}>Nova sala</Button>

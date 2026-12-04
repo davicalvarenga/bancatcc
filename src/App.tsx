@@ -1,10 +1,132 @@
-import { BrowserRouter } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import type { PerfilUsuario } from './models/Usuario';
+import { authService } from './services/authService';
+import Navbar from './components/Navbar';
+import Sidebar, { type MenuItem } from './components/Sidebar';
 import Login from './pages/Login';
+import PainelAluno from './pages/PainelAluno';
+import PainelProfessor from './pages/PainelProfessor';
+import Periodos from './pages/Periodos';
+import Professores from './pages/Professores';
+import Salas from './pages/Salas';
+
+interface RotaProtegidaProps {
+  perfis: PerfilUsuario[];
+  children: ReactNode;
+}
+
+function RotaProtegida({ perfis, children }: RotaProtegidaProps) {
+  const usuario = authService.usuarioLogado();
+
+  if (!usuario || !perfis.includes(usuario.perfil)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function Layout() {
+  const navigate = useNavigate();
+  const usuario = authService.usuarioLogado();
+
+  if (!usuario) {
+    return <Navigate to="/" replace />;
+  }
+
+  let itensMenu: MenuItem[] = [];
+
+  switch (usuario.perfil) {
+    case 'COORDENADOR':
+      itensMenu = [
+        { rotulo: 'Salas', caminho: '/salas' },
+        { rotulo: 'Períodos', caminho: '/periodos' },
+        { rotulo: 'Professores', caminho: '/professores' },
+      ];
+      break;
+    case 'ALUNO':
+      itensMenu = [{ rotulo: 'Meu TCC', caminho: '/aluno' }];
+      break;
+    case 'PROFESSOR':
+      itensMenu = [{ rotulo: 'Orientações', caminho: '/professor' }];
+      break;
+  }
+
+  function sair() {
+    authService.sair();
+    navigate('/');
+  }
+
+  return (
+    <>
+      <Navbar
+        nomeUsuario={usuario.nome}
+        perfil={usuario.perfil}
+        onSair={sair}
+      />
+      <div className="container-fluid">
+        <div className="row">
+          <div className="col-12 col-md-3 col-lg-2 py-3">
+            <Sidebar itens={itensMenu} />
+          </div>
+          <main className="col-12 col-md-9 col-lg-10">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </>
+  );
+}
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Login />
-    </BrowserRouter>
+    <Routes>
+      <Route path="/" element={<Login />} />
+
+      <Route element={<Layout />}>
+        <Route
+          path="/salas"
+          element={
+            <RotaProtegida perfis={['COORDENADOR']}>
+              <Salas />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="/periodos"
+          element={
+            <RotaProtegida perfis={['COORDENADOR']}>
+              <Periodos />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="/professores"
+          element={
+            <RotaProtegida perfis={['COORDENADOR']}>
+              <Professores />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="/aluno"
+          element={
+            <RotaProtegida perfis={['ALUNO']}>
+              <PainelAluno />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="/professor"
+          element={
+            <RotaProtegida perfis={['PROFESSOR']}>
+              <PainelProfessor />
+            </RotaProtegida>
+          }
+        />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

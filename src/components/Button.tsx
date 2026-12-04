@@ -11,7 +11,8 @@ export type ButtonVariant =
   | 'dark'
   | 'outline-primary'
   | 'outline-secondary'
-  | 'outline-danger';
+  | 'outline-danger'
+  | 'outline-light';
 
 export type ButtonSize = 'sm' | 'lg';
 

@@ -199,14 +199,15 @@ export default function Professores() {
     setSucesso('');
 
     try {
-      const [membros, tccs] = await Promise.all([
+      const [membros, orientacoes, coorientacoes] = await Promise.all([
         membroBancaService.listarPorProfessor(prof.id),
         tccService.listarPorOrientador(prof.id),
+        tccService.listarPorCoorientador(prof.id),
       ]);
 
-      if (membros.length > 0 || tccs.length > 0) {
+      if (membros.length > 0 || orientacoes.length > 0 || coorientacoes.length > 0) {
         setErroAcao(
-          `Não é possível excluir: o professor possui ${membros.length} banca(s) e ${tccs.length} orientação(ões) vinculada(s).`
+          `Não é possível excluir: o professor possui ${membros.length} banca(s), ${orientacoes.length} orientação(ões) e ${coorientacoes.length} coorientação(ões) vinculada(s).`
         );
         return;
       }
@@ -221,7 +222,7 @@ export default function Professores() {
   }
 
   return (
-    <div className="container py-4">
+    <div className="py-4">
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2>Professores</h2>
         <Button onClick={abrirNovo}>Novo professor</Button>
