@@ -15,6 +15,7 @@ import Periodos from './pages/Periodos';
 import Professores from './pages/Professores';
 import Salas from './pages/Salas';
 import SolicitarBanca from './pages/SolicitarBanca';
+import AtaBanca from './pages/AtaBanca';
 
 interface RotaProtegidaProps {
   perfis: PerfilUsuario[];
@@ -102,6 +103,15 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Login />} />
+
+      <Route
+        path="/ata/:bancaId"
+        element={
+          <RotaProtegida perfis={['COORDENADOR', 'ALUNO']}>
+            <AtaBanca />
+          </RotaProtegida>
+        }
+      />
 
       <Route element={<Layout />}>
         <Route

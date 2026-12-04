@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   corStatusBanca,
   haConflito,
@@ -47,6 +48,8 @@ const STATUS_INDICADORES: StatusBanca[] = [
 ];
 
 export default function AgendaBancas() {
+  const navigate = useNavigate();
+
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const [erroAcao, setErroAcao] = useState('');
@@ -283,8 +286,16 @@ export default function AgendaBancas() {
             },
           ]}
           renderActions={(b) =>
-            b.status === 'REALIZADA' || b.status === 'CANCELADA' ? (
+            b.status === 'CANCELADA' ? (
               '—'
+            ) : b.status === 'REALIZADA' ? (
+              <Button
+                size="sm"
+                variant="outline-dark"
+                onClick={() => navigate(`/ata/${b.id}`)}
+              >
+                Ata
+              </Button>
             ) : (
               <div className="d-flex gap-2">
                 {b.status !== 'CONFIRMADA' && (

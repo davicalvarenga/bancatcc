@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import type { Aluno } from '../models/Aluno';
 import { corStatusBanca, type Banca } from '../models/Banca';
 import type { Periodo } from '../models/Periodo';
@@ -238,6 +239,15 @@ export default function PainelAluno() {
                     <Badge variant={corStatusTcc(b.resultado)}>
                       {b.resultado}
                     </Badge>
+                  ) : (
+                    '—'
+                  ),
+              },
+              {
+                header: 'Ata',
+                render: (b) =>
+                  b.status === 'REALIZADA' ? (
+                    <Link to={`/ata/${b.id}`}>Ver ata</Link>
                   ) : (
                     '—'
                   ),
