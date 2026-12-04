@@ -63,18 +63,7 @@ export default function Login() {
       }
 
       authService.entrar(usuario);
-
-      switch (usuario.perfil) {
-        case 'ALUNO':
-          navigate('/aluno');
-          break;
-        case 'PROFESSOR':
-          navigate('/professor');
-          break;
-        case 'COORDENADOR':
-          navigate('/salas');
-          break;
-      }
+      navigate('/painel');
     } catch {
       setErroLogin('Não foi possível conectar ao servidor. A API está rodando?');
     } finally {

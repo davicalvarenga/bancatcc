@@ -52,7 +52,7 @@ Todos os 8 usuários do `db.json` usam a senha **`123`**:
 
 | Perfil | Nome | E-mail | Senha | Situação inicial |
 |---|---|---|---|---|
-| Coordenador | Lucas Martins | `lucas.martins@pucgo.edu.br` | `123` | Acesso a Salas, Períodos, Professores e Agenda de bancas |
+| Coordenador | Lucas Martins | `lucas.martins@pucgo.edu.br` | `123` | Acesso a Painel, Salas, Períodos, Professores e Agenda de bancas |
 | Professor | Rafael de Castro | `rafael.castro@pucgo.edu.br` | `123` | Orientador do TCC 1 e presidente da banca 1 |
 | Professor | Pedro Cardoso | `pedro.cardoso@pucgo.edu.br` | `123` | Orientador do TCC 2 (v2 pendente) e avaliador da banca 1 |
 | Professor | Gabriel Renatinho | `gabriel.renatinho@pucgo.edu.br` | `123` | Suplente da banca 1 |
@@ -82,14 +82,14 @@ Todos os 8 usuários do `db.json` usam a senha **`123`**:
 | RF15 | Disponibilidade do professor | Não implementado |
 | RF16 | Gerar ata | Não implementado |
 | RF17 | Notificações | Não implementado |
-| RF18 | Painel inicial | Em desenvolvimento |
+| RF18 | Painel inicial | Implementado |
 
 ## Decisões de implementação
 
 - **`exigeCorrecoes` em `Avaliacao`:** o RF14 exige marcar o resultado como `APROVADO_COM_RESSALVAS` quando a média atinge o mínimo e algum titular pede correções. Como o campo não consta no MER, o booleano `exigeCorrecoes` foi incluído na entidade `Avaliacao`.
-- **`salaId` omitido em bancas remotas:** em bancas com modalidade `REMOTA`, a chave `salaId` não é gravada no JSON Server, evitando vínculo indevido com sala física e mantendo a verificação de conflito consistente.
+- **`salaId` omitido em bancas remotas:** em bancas com modalidade `REMOTA`, a chave `salaId` não é gravada no objeto enviado ao JSON Server (em vez de `null`). Gravar `null` faz o JSON Server 0.17 retornar erro 500 em todas as exclusões (DELETE), além de manter a verificação de conflito de sala consistente.
 - **`enviadoPorId` como ID de usuário:** em `ArquivoTcc`, `enviadoPorId` guarda o `id` de `usuarios` (quem fez o envio) em vez do `id` de `alunos`.
 - **Upload simulado de PDF:** o cliente valida o tipo (`application/pdf`) e o limite de 20 MB, gravando no `db.json` apenas os metadados e o controle de versão, sem envio de binário.
 - **Senha em texto puro:** mantida sem hash no `db.json` por ser uma API local de demonstração. Ao salvar a sessão no `localStorage`, o campo `senha` é removido (`UsuarioLogado`).
-- **Bloqueio de exclusão:** registros com vínculos ativos não podem ser excluídos (ex.: professor ligado a orientações, coorientações ou bancas), evitando referências órfãs no `db.json`.
+- **Bloqueio de exclusão:** registros com vínculos ativos não podem ser excluídos (ex.: salas com bancas, períodos com TCCs ou professores ligados a orientações/bancas). O DELETE do JSON Server 0.17 apaga em cascata: excluir uma sala apagaria as bancas dela, e excluir um período apagaria os TCCs.
 - **TypeScript `"strict": true`:** ativo em `tsconfig.app.json` (usado no build do Vite) e declarado também em `tsconfig.json` na raiz.

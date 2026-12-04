@@ -41,4 +41,39 @@ export function corStatusTcc(
   }
 }
 
+export function proximaAcaoAluno(
+  status: StatusTcc | null
+): { texto: string; caminho: string } {
+  if (status === null) {
+    return { texto: 'Cadastre seu TCC', caminho: '/aluno' };
+  }
+
+  switch (status) {
+    case 'EM_ANDAMENTO':
+      return {
+        texto: 'Envie a versão pré-banca e aguarde a aprovação do orientador',
+        caminho: '/envio-pdf',
+      };
+    case 'APTO_BANCA':
+      return {
+        texto: 'Solicite (ou acompanhe) a sua banca',
+        caminho: '/solicitar-banca',
+      };
+    case 'AGENDADO':
+      return {
+        texto: 'Sua banca está agendada; prepare a apresentação',
+        caminho: '/aluno',
+      };
+    case 'APROVADO':
+    case 'APROVADO_COM_RESSALVAS':
+    case 'REPROVADO':
+      return {
+        texto: 'Confira o resultado da banca',
+        caminho: '/aluno',
+      };
+    case 'CONCLUIDO':
+      return { texto: 'TCC concluído', caminho: '/aluno' };
+  }
+}
+
 export type NovoTcc = Omit<Tcc, 'id'>;

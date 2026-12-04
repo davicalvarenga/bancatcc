@@ -8,6 +8,7 @@ import AgendaBancas from './pages/AgendaBancas';
 import AvaliacaoBanca from './pages/AvaliacaoBanca';
 import EnvioPdf from './pages/EnvioPdf';
 import Login from './pages/Login';
+import Painel from './pages/Painel';
 import PainelAluno from './pages/PainelAluno';
 import PainelProfessor from './pages/PainelProfessor';
 import Periodos from './pages/Periodos';
@@ -43,6 +44,7 @@ function Layout() {
   switch (usuario.perfil) {
     case 'COORDENADOR':
       itensMenu = [
+        { rotulo: 'Painel', caminho: '/painel' },
         { rotulo: 'Salas', caminho: '/salas' },
         { rotulo: 'Períodos', caminho: '/periodos' },
         { rotulo: 'Professores', caminho: '/professores' },
@@ -51,6 +53,7 @@ function Layout() {
       break;
     case 'ALUNO':
       itensMenu = [
+        { rotulo: 'Painel', caminho: '/painel' },
         { rotulo: 'Meu TCC', caminho: '/aluno' },
         { rotulo: 'Envio de PDF', caminho: '/envio-pdf' },
         { rotulo: 'Solicitar banca', caminho: '/solicitar-banca' },
@@ -58,6 +61,7 @@ function Layout() {
       break;
     case 'PROFESSOR':
       itensMenu = [
+        { rotulo: 'Painel', caminho: '/painel' },
         { rotulo: 'Orientações', caminho: '/professor' },
         { rotulo: 'Avaliações', caminho: '/avaliacoes' },
       ];
@@ -96,6 +100,14 @@ export default function App() {
       <Route path="/" element={<Login />} />
 
       <Route element={<Layout />}>
+        <Route
+          path="/painel"
+          element={
+            <RotaProtegida perfis={['ALUNO', 'PROFESSOR', 'COORDENADOR']}>
+              <Painel />
+            </RotaProtegida>
+          }
+        />
         <Route
           path="/salas"
           element={
