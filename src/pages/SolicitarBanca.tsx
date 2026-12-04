@@ -20,6 +20,7 @@ import { periodoService } from '../services/periodoService';
 import { professorService } from '../services/professorService';
 import { salaService } from '../services/salaService';
 import { tccService } from '../services/tccService';
+import { notificacaoService } from '../services/notificacaoService';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
 import Card from '../components/Card';
@@ -257,6 +258,14 @@ export default function SolicitarBanca() {
           papel: m.papel,
           statusConvite: 'PENDENTE',
         });
+
+        const prof = professores.find((p) => p.id === Number(m.professorId));
+        if (prof) {
+          await notificacaoService.notificar(
+            prof.usuarioId,
+            `Você foi convidado como ${m.papel} para a banca do TCC "${tcc.titulo}".`
+          );
+        }
       }
 
       setBancaAtiva(banca);

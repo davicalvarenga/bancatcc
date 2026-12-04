@@ -1,13 +1,23 @@
-import type { ReactNode } from 'react';
-import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import type { PerfilUsuario } from './models/Usuario';
 import { authService } from './services/authService';
+import { notificacaoService } from './services/notificacaoService';
 import Navbar from './components/Navbar';
 import Sidebar, { type MenuItem } from './components/Sidebar';
 import AgendaBancas from './pages/AgendaBancas';
+import AtaBanca from './pages/AtaBanca';
 import AvaliacaoBanca from './pages/AvaliacaoBanca';
 import EnvioPdf from './pages/EnvioPdf';
 import Login from './pages/Login';
+import Notificacoes from './pages/Notificacoes';
 import Painel from './pages/Painel';
 import PainelAluno from './pages/PainelAluno';
 import PainelProfessor from './pages/PainelProfessor';
@@ -15,7 +25,6 @@ import Periodos from './pages/Periodos';
 import Professores from './pages/Professores';
 import Salas from './pages/Salas';
 import SolicitarBanca from './pages/SolicitarBanca';
-import AtaBanca from './pages/AtaBanca';
 
 interface RotaProtegidaProps {
   perfis: PerfilUsuario[];
@@ -34,7 +43,18 @@ function RotaProtegida({ perfis, children }: RotaProtegidaProps) {
 
 function Layout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const usuario = authService.usuarioLogado();
+  const [naoLidas, setNaoLidas] = useState(0);
+  const usuarioId = usuario?.id;
+
+  useEffect(() => {
+    if (usuarioId === undefined) return;
+    notificacaoService
+      .listarPorUsuario(usuarioId)
+      .then((lista) => setNaoLidas(lista.filter((n) => !n.lida).length))
+      .catch(() => setNaoLidas(0));
+  }, [usuarioId, location.pathname]);
 
   if (!usuario) {
     return <Navigate to="/" replace />;
@@ -68,6 +88,11 @@ function Layout() {
       ];
       break;
   }
+
+  itensMenu.push({
+    rotulo: naoLidas > 0 ? `Notificações (${naoLidas})` : 'Notificações',
+    caminho: '/notificacoes',
+  });
 
   function sair() {
     authService.sair();
@@ -119,6 +144,14 @@ export default function App() {
           element={
             <RotaProtegida perfis={['ALUNO', 'PROFESSOR', 'COORDENADOR']}>
               <Painel />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="/notificacoes"
+          element={
+            <RotaProtegida perfis={['ALUNO', 'PROFESSOR', 'COORDENADOR']}>
+              <Notificacoes />
             </RotaProtegida>
           }
         />

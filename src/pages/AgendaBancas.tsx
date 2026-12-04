@@ -10,6 +10,7 @@ import {
 import type { Periodo } from '../models/Periodo';
 import type { Sala } from '../models/Sala';
 import { bancaService } from '../services/bancaService';
+import { notificacaoService } from '../services/notificacaoService';
 import { periodoService } from '../services/periodoService';
 import { salaService } from '../services/salaService';
 import { tccService } from '../services/tccService';
@@ -106,6 +107,10 @@ export default function AgendaBancas() {
     try {
       await bancaService.atualizar(b.id, { status: 'CONFIRMADA' });
       await tccService.atualizar(b.tccId, { status: 'AGENDADO' });
+      await notificacaoService.notificarAlunoDoTcc(
+        b.tccId,
+        `Sua banca foi confirmada para ${new Date(b.dataHoraInicio).toLocaleString('pt-BR')}.`
+      );
       setSucesso('Banca confirmada');
       await carregar();
     } catch {
@@ -122,6 +127,10 @@ export default function AgendaBancas() {
     try {
       await bancaService.atualizar(b.id, { status: 'CANCELADA' });
       await tccService.atualizar(b.tccId, { status: 'APTO_BANCA' });
+      await notificacaoService.notificarAlunoDoTcc(
+        b.tccId,
+        'Sua banca foi cancelada pela coordenação.'
+      );
       setSucesso('Banca cancelada');
       await carregar();
     } catch {
@@ -208,6 +217,10 @@ export default function AgendaBancas() {
       }
 
       await bancaService.atualizar(editando.id, dados);
+      await notificacaoService.notificarAlunoDoTcc(
+        editando.tccId,
+        `Sua banca foi reagendada para ${new Date(dataHoraInicio).toLocaleString('pt-BR')}.`
+      );
       setEditando(null);
       setSucesso('Banca reagendada com sucesso');
       await carregar();

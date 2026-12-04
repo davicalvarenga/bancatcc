@@ -11,6 +11,7 @@ import { authService } from '../services/authService';
 import { avaliacaoService } from '../services/avaliacaoService';
 import { bancaService } from '../services/bancaService';
 import { membroBancaService } from '../services/membroBancaService';
+import { notificacaoService } from '../services/notificacaoService';
 import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
 import Alert from '../components/Alert';
@@ -170,6 +171,10 @@ export default function AvaliacaoBanca() {
           status: 'REALIZADA',
         });
         await tccService.atualizar(banca.tccId, { status: resultado });
+        await notificacaoService.notificarAlunoDoTcc(
+          banca.tccId,
+          `Sua banca foi encerrada: nota final ${notaFinal}, resultado ${resultado}.`
+        );
         setSucesso(
           `Avaliação registrada. Banca encerrada: nota final ${notaFinal}, resultado ${resultado}.`
         );

@@ -81,7 +81,7 @@ Todos os 8 usuários do `db.json` usam a senha **`123`**:
 | RF14 | Calcular resultado | Implementado |
 | RF15 | Disponibilidade do professor | Não implementado |
 | RF16 | Gerar ata | Implementado |
-| RF17 | Notificações | Não implementado |
+| RF17 | Notificações | Implementado |
 | RF18 | Painel inicial | Implementado (acessível pelo primeiro item do menu de cada perfil) |
 
 ## Decisões de implementação
@@ -91,6 +91,7 @@ Todos os 8 usuários do `db.json` usam a senha **`123`**:
 - **`enviadoPorId` como ID de usuário:** em `ArquivoTcc`, `enviadoPorId` guarda o `id` de `usuarios` (quem fez o envio) em vez do `id` de `alunos`.
 - **Upload simulado de PDF:** o cliente valida o tipo (`application/pdf`) e o limite de 20 MB, gravando no `db.json` apenas os metadados e o controle de versão, sem envio de binário.
 - **Ata em PDF simulada:** o campo `caminhoPdf` registrado em `/atas` é simulado (sem geração binária no servidor); o arquivo PDF da ata é gerado pelo navegador usando a opção "Salvar como PDF" na janela de impressão (`window.print()`).
+- **Notificações:** o contador de não lidas é atualizado a cada troca de página.
 - **Senha em texto puro:** mantida sem hash no `db.json` por ser uma API local de demonstração. Ao salvar a sessão no `localStorage`, o campo `senha` é removido (`UsuarioLogado`).
 - **Bloqueio de exclusão:** registros com vínculos ativos não podem ser excluídos (ex.: salas com bancas, períodos com TCCs ou professores ligados a orientações/bancas). O DELETE do JSON Server 0.17 apaga em cascata: excluir uma sala apagaria as bancas dela, e excluir um período apagaria os TCCs.
 - **TypeScript `"strict": true`:** ativo em `tsconfig.app.json` (usado no build do Vite) e declarado também em `tsconfig.json` na raiz.
