@@ -53,3 +53,13 @@ export function calcularNotaFinal(
 
   return { notaFinal: media, resultado };
 }
+
+export function todosTitularesAvaliaram(
+  membros: MembroBanca[],
+  avaliacoes: Avaliacao[]
+): boolean {
+  const titulares = membros.filter((m) => m.papel !== 'SUPLENTE');
+  return titulares.every((t) =>
+    avaliacoes.some((a) => a.membroBancaId === t.id)
+  );
+}

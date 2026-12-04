@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Aluno } from '../models/Aluno';
+import { corStatusBanca, type Banca } from '../models/Banca';
 import type { Periodo } from '../models/Periodo';
 import type { ProfessorComUsuario } from '../models/Professor';
 import { corStatusTcc, type Tcc } from '../models/Tcc';
 import { alunoService } from '../services/alunoService';
 import { authService } from '../services/authService';
+import { bancaService } from '../services/bancaService';
 import { periodoService } from '../services/periodoService';
 import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
@@ -14,6 +16,7 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Select from '../components/Select';
+import Table from '../components/Table';
 import TextArea from '../components/TextArea';
 
 interface FormTcc {
@@ -43,6 +46,7 @@ export default function PainelAluno() {
 
   const [aluno, setAluno] = useState<Aluno | null>(null);
   const [tcc, setTcc] = useState<Tcc | null>(null);
+  const [bancas, setBancas] = useState<Banca[]>([]);
   const [professores, setProfessores] = useState<ProfessorComUsuario[]>([]);
   const [periodos, setPeriodos] = useState<Periodo[]>([]);
 
@@ -70,6 +74,9 @@ export default function PainelAluno() {
       ]);
 
       setTcc(tccs[0] ?? null);
+      if (tccs[0]) {
+        setBancas(await bancaService.listarPorTcc(tccs[0].id));
+      }
       setProfessores(listaProfessores);
       setPeriodos(listaPeriodos);
     } catch {
@@ -177,30 +184,67 @@ export default function PainelAluno() {
       ) : erro ? (
         <Alert variant="danger">{erro}</Alert>
       ) : tcc ? (
-        <Card title={tcc.titulo}>
-          <div className="mb-3">
-            <Badge variant={corStatusTcc(tcc.status)}>{tcc.status}</Badge>
-          </div>
-          <p>
-            <strong>Resumo:</strong> {tcc.resumo}
-          </p>
-          <p>
-            <strong>Palavras-chave:</strong> {tcc.palavrasChave}
-          </p>
-          <p>
-            <strong>Orientador:</strong> {nomeProfessor(tcc.orientadorId)}
-          </p>
-          <p>
-            <strong>Coorientador:</strong> {nomeProfessor(tcc.coorientadorId)}
-          </p>
-          <p>
-            <strong>Período:</strong> {descricaoPeriodo(tcc.periodoId)}
-          </p>
-          <p className="mb-0">
-            <strong>Cadastrado em:</strong>{' '}
-            {new Date(tcc.criadoEm).toLocaleString('pt-BR')}
-          </p>
-        </Card>
+        <>
+          <Card title={tcc.titulo}>
+            <div className="mb-3">
+              <Badge variant={corStatusTcc(tcc.status)}>{tcc.status}</Badge>
+            </div>
+            <p>
+              <strong>Resumo:</strong> {tcc.resumo}
+            </p>
+            <p>
+              <strong>Palavras-chave:</strong> {tcc.palavrasChave}
+            </p>
+            <p>
+              <strong>Orientador:</strong> {nomeProfessor(tcc.orientadorId)}
+            </p>
+            <p>
+              <strong>Coorientador:</strong> {nomeProfessor(tcc.coorientadorId)}
+            </p>
+            <p>
+              <strong>Período:</strong> {descricaoPeriodo(tcc.periodoId)}
+            </p>
+            <p className="mb-0">
+              <strong>Cadastrado em:</strong>{' '}
+              {new Date(tcc.criadoEm).toLocaleString('pt-BR')}
+            </p>
+          </Card>
+
+          <h4 className="mt-4">Bancas</h4>
+          <Table
+            data={bancas}
+            columns={[
+              {
+                header: 'Data e hora',
+                render: (b) =>
+                  new Date(b.dataHoraInicio).toLocaleString('pt-BR'),
+              },
+              { header: 'Modalidade', render: (b) => b.modalidade },
+              {
+                header: 'Status',
+                render: (b) => (
+                  <Badge variant={corStatusBanca(b.status)}>{b.status}</Badge>
+                ),
+              },
+              {
+                header: 'Nota final',
+                render: (b) =>
+                  b.notaFinal !== undefined ? b.notaFinal.toFixed(2) : '—',
+              },
+              {
+                header: 'Resultado',
+                render: (b) =>
+                  b.resultado ? (
+                    <Badge variant={corStatusTcc(b.resultado)}>
+                      {b.resultado}
+                    </Badge>
+                  ) : (
+                    '—'
+                  ),
+              },
+            ]}
+          />
+        </>
       ) : (
         <>
           <Alert variant="info">Você ainda não cadastrou seu TCC.</Alert>

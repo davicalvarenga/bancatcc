@@ -1,3 +1,6 @@
+import type { Sala } from './Sala';
+import type { Tcc } from './Tcc';
+
 export type ModalidadeBanca = 'PRESENCIAL' | 'REMOTA' | 'HIBRIDA';
 
 export type StatusBanca =
@@ -45,6 +48,25 @@ export function haConflito(
 
     return inicioA < fimB && inicioB < fimA;
   });
+}
+
+export type BancaDetalhada = Banca & { tcc: Tcc; sala?: Sala };
+
+export function corStatusBanca(
+  status: StatusBanca
+): 'warning' | 'primary' | 'info' | 'success' | 'secondary' {
+  switch (status) {
+    case 'SOLICITADA':
+      return 'warning';
+    case 'CONFIRMADA':
+      return 'primary';
+    case 'REAGENDADA':
+      return 'info';
+    case 'REALIZADA':
+      return 'success';
+    case 'CANCELADA':
+      return 'secondary';
+  }
 }
 
 export type NovaBanca = Omit<Banca, 'id' | 'notaFinal' | 'resultado'>;

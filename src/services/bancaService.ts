@@ -1,8 +1,13 @@
 import { request } from './api';
-import type { Banca, NovaBanca } from '../models/Banca';
+import type { Banca, BancaDetalhada, NovaBanca } from '../models/Banca';
 
 export const bancaService = {
   listar: () => request<Banca[]>('/bancas'),
+
+  listarDetalhado: () =>
+    request<BancaDetalhada[]>(
+      '/bancas?_expand=tcc&_expand=sala&_sort=dataHoraInicio&_order=asc'
+    ),
 
   listarPorTcc: (tccId: number) => request<Banca[]>(`/bancas?tccId=${tccId}`),
 

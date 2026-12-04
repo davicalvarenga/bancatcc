@@ -4,6 +4,8 @@ import type { PerfilUsuario } from './models/Usuario';
 import { authService } from './services/authService';
 import Navbar from './components/Navbar';
 import Sidebar, { type MenuItem } from './components/Sidebar';
+import AgendaBancas from './pages/AgendaBancas';
+import AvaliacaoBanca from './pages/AvaliacaoBanca';
 import EnvioPdf from './pages/EnvioPdf';
 import Login from './pages/Login';
 import PainelAluno from './pages/PainelAluno';
@@ -44,6 +46,7 @@ function Layout() {
         { rotulo: 'Salas', caminho: '/salas' },
         { rotulo: 'Períodos', caminho: '/periodos' },
         { rotulo: 'Professores', caminho: '/professores' },
+        { rotulo: 'Agenda de bancas', caminho: '/agenda' },
       ];
       break;
     case 'ALUNO':
@@ -54,7 +57,10 @@ function Layout() {
       ];
       break;
     case 'PROFESSOR':
-      itensMenu = [{ rotulo: 'Orientações', caminho: '/professor' }];
+      itensMenu = [
+        { rotulo: 'Orientações', caminho: '/professor' },
+        { rotulo: 'Avaliações', caminho: '/avaliacoes' },
+      ];
       break;
   }
 
@@ -115,6 +121,14 @@ export default function App() {
           }
         />
         <Route
+          path="/agenda"
+          element={
+            <RotaProtegida perfis={['COORDENADOR']}>
+              <AgendaBancas />
+            </RotaProtegida>
+          }
+        />
+        <Route
           path="/aluno"
           element={
             <RotaProtegida perfis={['ALUNO']}>
@@ -143,6 +157,14 @@ export default function App() {
           element={
             <RotaProtegida perfis={['PROFESSOR']}>
               <PainelProfessor />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="/avaliacoes"
+          element={
+            <RotaProtegida perfis={['PROFESSOR']}>
+              <AvaliacaoBanca />
             </RotaProtegida>
           }
         />
