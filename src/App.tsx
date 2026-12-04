@@ -1,5 +1,5 @@
-import Periodos from './pages/Periodos';
+import Professores from './pages/Professores';
 
 export default function App() {
-  return <Periodos />;
+  return <Professores />;
 }
