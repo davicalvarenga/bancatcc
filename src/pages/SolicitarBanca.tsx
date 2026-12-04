@@ -303,138 +303,147 @@ export default function SolicitarBanca() {
           Nenhuma versão pré-banca aprovada encontrada.
         </Alert>
       ) : (
-        <Card title="Dados da banca">
-          <p className="mb-1">
-            <strong>Versão avaliada:</strong> v{arquivoAprovado.versao},{' '}
-            {arquivoAprovado.nomeOriginal}
-          </p>
-          {periodo && (
-            <p className="mb-3">
-              <strong>Janela de agendamento:</strong>{' '}
-              {formatarData(periodo.inicioAgendamento)} a{' '}
-              {formatarData(periodo.fimAgendamento)}
-            </p>
-          )}
+        <form onSubmit={salvar}>
+          <p className="text-muted">TCC: {tcc.titulo}</p>
+          <div className="row g-4">
+            <div className="col-12 col-lg-6">
+              <Card title="1. Membros da banca">
+                <Select
+                  label="Presidente"
+                  name="presidenteId"
+                  value={form.presidenteId}
+                  onChange={(e) =>
+                    setForm({ ...form, presidenteId: e.target.value })
+                  }
+                  options={opcoesProfessores}
+                  error={erros.presidenteId}
+                />
 
-          <form onSubmit={salvar}>
-            <Input
-              label="Data e hora de início"
-              name="dataHoraInicio"
-              type="datetime-local"
-              value={form.dataHoraInicio}
-              onChange={(e) =>
-                setForm({ ...form, dataHoraInicio: e.target.value })
-              }
-              error={erros.dataHoraInicio}
-            />
+                <Select
+                  label="Avaliador 1"
+                  name="avaliador1Id"
+                  value={form.avaliador1Id}
+                  onChange={(e) =>
+                    setForm({ ...form, avaliador1Id: e.target.value })
+                  }
+                  options={opcoesProfessores}
+                  error={erros.avaliador1Id}
+                />
 
-            <Input
-              label="Duração (minutos)"
-              name="duracaoMinutos"
-              type="number"
-              value={form.duracaoMinutos}
-              onChange={(e) =>
-                setForm({ ...form, duracaoMinutos: e.target.value })
-              }
-              error={erros.duracaoMinutos}
-            />
+                <Select
+                  label="Avaliador 2 (opcional)"
+                  name="avaliador2Id"
+                  value={form.avaliador2Id}
+                  onChange={(e) =>
+                    setForm({ ...form, avaliador2Id: e.target.value })
+                  }
+                  options={opcoesProfessores}
+                  error={erros.avaliador2Id}
+                />
 
-            <Select
-              label="Modalidade"
-              name="modalidade"
-              value={form.modalidade}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  modalidade: e.target.value as ModalidadeBanca | '',
-                })
-              }
-              options={[
-                { value: 'PRESENCIAL', label: 'Presencial' },
-                { value: 'REMOTA', label: 'Remota' },
-                { value: 'HIBRIDA', label: 'Híbrida' },
-              ]}
-              error={erros.modalidade}
-            />
+                <Select
+                  label="Suplente"
+                  name="suplenteId"
+                  value={form.suplenteId}
+                  onChange={(e) =>
+                    setForm({ ...form, suplenteId: e.target.value })
+                  }
+                  options={opcoesProfessores}
+                  error={erros.suplenteId}
+                />
+              </Card>
+            </div>
 
-            {precisaSala && (
-              <Select
-                label="Sala"
-                name="salaId"
-                value={form.salaId}
-                onChange={(e) => setForm({ ...form, salaId: e.target.value })}
-                options={salas.map((s) => ({
-                  value: s.id,
-                  label: `${s.nome} (${s.bloco})`,
-                }))}
-                error={erros.salaId}
-              />
-            )}
+            <div className="col-12 col-lg-6">
+              <Card title="2. Data, local e modalidade">
+                <p className="mb-1">
+                  <strong>Versão avaliada:</strong> v{arquivoAprovado.versao},{' '}
+                  {arquivoAprovado.nomeOriginal}
+                </p>
+                {periodo && (
+                  <p className="mb-3">
+                    <strong>Janela de agendamento:</strong>{' '}
+                    {formatarData(periodo.inicioAgendamento)} a{' '}
+                    {formatarData(periodo.fimAgendamento)}
+                  </p>
+                )}
 
-            {precisaLink && (
-              <Input
-                label="Link remoto"
-                name="linkRemoto"
-                placeholder="https://..."
-                value={form.linkRemoto}
-                onChange={(e) =>
-                  setForm({ ...form, linkRemoto: e.target.value })
-                }
-                error={erros.linkRemoto}
-              />
-            )}
+                <Input
+                  label="Data e hora de início"
+                  name="dataHoraInicio"
+                  type="datetime-local"
+                  value={form.dataHoraInicio}
+                  onChange={(e) =>
+                    setForm({ ...form, dataHoraInicio: e.target.value })
+                  }
+                  error={erros.dataHoraInicio}
+                />
 
-            <Select
-              label="Presidente"
-              name="presidenteId"
-              value={form.presidenteId}
-              onChange={(e) =>
-                setForm({ ...form, presidenteId: e.target.value })
-              }
-              options={opcoesProfessores}
-              error={erros.presidenteId}
-            />
+                <Input
+                  label="Duração (minutos)"
+                  name="duracaoMinutos"
+                  type="number"
+                  value={form.duracaoMinutos}
+                  onChange={(e) =>
+                    setForm({ ...form, duracaoMinutos: e.target.value })
+                  }
+                  error={erros.duracaoMinutos}
+                />
 
-            <Select
-              label="Avaliador 1"
-              name="avaliador1Id"
-              value={form.avaliador1Id}
-              onChange={(e) =>
-                setForm({ ...form, avaliador1Id: e.target.value })
-              }
-              options={opcoesProfessores}
-              error={erros.avaliador1Id}
-            />
+                <Select
+                  label="Modalidade"
+                  name="modalidade"
+                  value={form.modalidade}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      modalidade: e.target.value as ModalidadeBanca | '',
+                    })
+                  }
+                  options={[
+                    { value: 'PRESENCIAL', label: 'Presencial' },
+                    { value: 'REMOTA', label: 'Remota' },
+                    { value: 'HIBRIDA', label: 'Híbrida' },
+                  ]}
+                  error={erros.modalidade}
+                />
 
-            <Select
-              label="Avaliador 2 (opcional)"
-              name="avaliador2Id"
-              value={form.avaliador2Id}
-              onChange={(e) =>
-                setForm({ ...form, avaliador2Id: e.target.value })
-              }
-              options={opcoesProfessores}
-              error={erros.avaliador2Id}
-            />
+                {precisaSala && (
+                  <Select
+                    label="Sala"
+                    name="salaId"
+                    value={form.salaId}
+                    onChange={(e) => setForm({ ...form, salaId: e.target.value })}
+                    options={salas.map((s) => ({
+                      value: s.id,
+                      label: `${s.nome} (${s.bloco})`,
+                    }))}
+                    error={erros.salaId}
+                  />
+                )}
 
-            <Select
-              label="Suplente"
-              name="suplenteId"
-              value={form.suplenteId}
-              onChange={(e) =>
-                setForm({ ...form, suplenteId: e.target.value })
-              }
-              options={opcoesProfessores}
-              error={erros.suplenteId}
-            />
+                {precisaLink && (
+                  <Input
+                    label="Link remoto"
+                    name="linkRemoto"
+                    placeholder="https://..."
+                    value={form.linkRemoto}
+                    onChange={(e) =>
+                      setForm({ ...form, linkRemoto: e.target.value })
+                    }
+                    error={erros.linkRemoto}
+                  />
+                )}
 
-            {erroForm && <Alert variant="danger">{erroForm}</Alert>}
+                {erroForm && <Alert variant="danger">{erroForm}</Alert>}
 
-            <Button type="submit" disabled={salvando}>
-              {salvando ? 'Solicitando...' : 'Solicitar'}
-            </Button>
-          </form>
-        </Card>
+                <Button type="submit" className="w-100" disabled={salvando}>
+                  {salvando ? 'Solicitando...' : 'Enviar solicitação'}
+                </Button>
+              </Card>
+            </div>
+          </div>
+        </form>
       )}
     </div>
   );

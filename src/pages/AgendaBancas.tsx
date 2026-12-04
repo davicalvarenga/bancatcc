@@ -4,6 +4,7 @@ import {
   haConflito,
   type Banca,
   type BancaDetalhada,
+  type StatusBanca,
 } from '../models/Banca';
 import type { Periodo } from '../models/Periodo';
 import type { Sala } from '../models/Sala';
@@ -14,6 +15,7 @@ import { tccService } from '../services/tccService';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import Card from '../components/Card';
 import Input from '../components/Input';
 import Modal from '../components/Modal';
 import Select from '../components/Select';
@@ -36,6 +38,13 @@ const vazio: FormReagendar = {
 };
 
 type ErrosReagendar = Partial<Record<keyof FormReagendar, string>>;
+
+const STATUS_INDICADORES: StatusBanca[] = [
+  'SOLICITADA',
+  'CONFIRMADA',
+  'REALIZADA',
+  'CANCELADA',
+];
 
 export default function AgendaBancas() {
   const [carregando, setCarregando] = useState(true);
@@ -212,6 +221,19 @@ export default function AgendaBancas() {
 
       {sucesso && <Alert variant="success">{sucesso}</Alert>}
       {erroAcao && <Alert variant="danger">{erroAcao}</Alert>}
+
+      <div className="row g-3 mb-4">
+        {STATUS_INDICADORES.map((status) => (
+          <div key={status} className="col-6 col-lg-3">
+            <Card>
+              <small className="text-muted">{status}</small>
+              <div className={`fs-2 fw-bold text-${corStatusBanca(status)}`}>
+                {bancas.filter((b) => b.status === status).length}
+              </div>
+            </Card>
+          </div>
+        ))}
+      </div>
 
       <div className="row mb-3">
         <div className="col-12 col-md-4">

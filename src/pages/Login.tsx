@@ -83,36 +83,52 @@ export default function Login() {
   }
 
   return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-12 col-md-6 col-lg-4">
-          <Card title="Acesso ao Sistema">
-            {erroLogin && <Alert variant="danger">{erroLogin}</Alert>}
+    <div className="container-fluid">
+      <div className="row min-vh-100">
+        <div
+          className="col-md-6 d-none d-md-flex flex-column justify-content-center p-5 text-white"
+          style={{ background: 'linear-gradient(135deg, #14284b, #2b5aa8)' }}
+        >
+          <h1 className="fw-bold">BancaTCC</h1>
+          <p className="fs-5 text-white-50">
+            Agende sua banca de TCC, envie o PDF e acompanhe a avaliação em um
+            só lugar.
+          </p>
+        </div>
+        <div className="col-12 col-md-6 d-flex align-items-center justify-content-center bg-body-tertiary p-4">
+          <div className="w-100" style={{ maxWidth: 420 }}>
+            <Card title="Entrar">
+              <p className="text-muted small">Use seu e-mail institucional</p>
+              {erroLogin && <Alert variant="danger">{erroLogin}</Alert>}
 
-            <form onSubmit={entrar}>
-              <Input
-                label="E-mail"
-                name="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                error={erros.email}
-              />
+              <form onSubmit={entrar}>
+                <Input
+                  label="E-mail"
+                  name="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  error={erros.email}
+                />
 
-              <Input
-                label="Senha"
-                name="senha"
-                type="password"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                error={erros.senha}
-              />
+                <Input
+                  label="Senha"
+                  name="senha"
+                  type="password"
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
+                  error={erros.senha}
+                />
 
-              <Button type="submit" className="w-100" disabled={carregando}>
-                {carregando ? 'Entrando...' : 'Entrar'}
-              </Button>
-            </form>
-          </Card>
+                <Button type="submit" className="w-100" disabled={carregando}>
+                  {carregando && (
+                    <span className="spinner-border spinner-border-sm me-2" />
+                  )}
+                  {carregando ? 'Entrando...' : 'Entrar'}
+                </Button>
+              </form>
+            </Card>
+          </div>
         </div>
       </div>
     </div>

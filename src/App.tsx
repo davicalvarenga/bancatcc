@@ -74,23 +74,27 @@ function Layout() {
   }
 
   return (
-    <>
-      <Navbar
-        nomeUsuario={usuario.nome}
-        perfil={usuario.perfil}
-        onSair={sair}
-      />
-      <div className="container-fluid">
-        <div className="row">
-          <div className="col-12 col-md-3 col-lg-2 py-3">
-            <Sidebar itens={itensMenu} />
-          </div>
-          <main className="col-12 col-md-9 col-lg-10">
+    <div className="container-fluid">
+      <div className="row min-vh-100">
+        <aside
+          className="col-12 col-md-3 col-lg-2 p-3"
+          style={{ backgroundColor: '#14284b' }}
+        >
+          <h4 className="text-white fw-bold px-2 my-3">BancaTCC</h4>
+          <Sidebar itens={itensMenu} />
+        </aside>
+        <div className="col-12 col-md-9 col-lg-10 p-0 bg-body-tertiary">
+          <Navbar
+            nomeUsuario={usuario.nome}
+            perfil={usuario.perfil}
+            onSair={sair}
+          />
+          <main className="px-4">
             <Outlet />
           </main>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

@@ -1,4 +1,3 @@
-import Badge from './Badge';
 import Button from './Button';
 
 interface NavbarProps {
@@ -8,17 +7,25 @@ interface NavbarProps {
 }
 
 export default function Navbar({ nomeUsuario, perfil, onSair }: NavbarProps) {
+  const perfilFormatado = perfil.charAt(0) + perfil.slice(1).toLowerCase();
+
   return (
-    <nav className="navbar navbar-dark bg-primary">
-      <div className="container-fluid">
-        <span className="navbar-brand mb-0 h1">BancaTCC</span>
-        <div className="d-flex align-items-center gap-2 text-white">
-          <span>{nomeUsuario}</span>
-          <Badge variant="light">{perfil}</Badge>
-          <Button variant="outline-light" size="sm" onClick={onSair}>
-            Sair
-          </Button>
+    <nav className="navbar bg-white border-bottom px-4">
+      <span className="text-muted small">Sistema de agendamento de bancas</span>
+      <div className="d-flex align-items-center gap-3">
+        <div className="text-end lh-sm">
+          <div className="fw-semibold">{nomeUsuario}</div>
+          <small className="text-muted">{perfilFormatado}</small>
         </div>
+        <span
+          className="rounded-circle bg-primary text-white fw-semibold d-inline-flex align-items-center justify-content-center"
+          style={{ width: 40, height: 40 }}
+        >
+          {nomeUsuario.charAt(0)}
+        </span>
+        <Button variant="outline-secondary" size="sm" onClick={onSair}>
+          Sair
+        </Button>
       </div>
     </nav>
   );

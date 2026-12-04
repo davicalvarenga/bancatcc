@@ -159,61 +159,66 @@ export default function EnvioPdf() {
           Cadastre seu TCC em Meu TCC antes de enviar arquivos.
         </Alert>
       ) : (
-        <>
-          <Card title="Nova versão">
-            {erroForm && <Alert variant="danger">{erroForm}</Alert>}
+        <div className="row g-4">
+          <div className="col-12 col-lg-6">
+            <Card title="Nova versão">
+              {erroForm && <Alert variant="danger">{erroForm}</Alert>}
 
-            <form onSubmit={enviar}>
-              <Select
-                label="Tipo de envio"
-                name="tipo"
-                value={tipo}
-                onChange={(e) => setTipo(e.target.value as TipoArquivo | '')}
-                options={[
-                  { value: 'PRE_BANCA', label: 'Pré-banca' },
-                  { value: 'VERSAO_CORRIGIDA', label: 'Versão corrigida' },
-                  { value: 'VERSAO_FINAL', label: 'Versão final' },
+              <form onSubmit={enviar}>
+                <Select
+                  label="Tipo de envio"
+                  name="tipo"
+                  value={tipo}
+                  onChange={(e) => setTipo(e.target.value as TipoArquivo | '')}
+                  options={[
+                    { value: 'PRE_BANCA', label: 'Pré-banca' },
+                    { value: 'VERSAO_CORRIGIDA', label: 'Versão corrigida' },
+                    { value: 'VERSAO_FINAL', label: 'Versão final' },
+                  ]}
+                  error={erros.tipo}
+                />
+
+                <FileInput
+                  key={chaveArquivo}
+                  label="Arquivo (PDF até 20 MB)"
+                  name="arquivo"
+                  accept="application/pdf"
+                  onChange={escolherArquivo}
+                  error={erros.arquivo}
+                />
+
+                <Button type="submit" className="w-100" disabled={enviando}>
+                  {enviando ? 'Enviando...' : 'Enviar'}
+                </Button>
+              </form>
+            </Card>
+          </div>
+
+          <div className="col-12">
+            <Card title="Histórico de versões">
+              <Table
+                data={arquivos}
+                columns={[
+                  { header: 'Versão', render: (a) => `v${a.versao}` },
+                  { header: 'Tipo', render: (a) => a.tipo },
+                  { header: 'Arquivo', render: (a) => a.nomeOriginal },
+                  { header: 'Tamanho', render: (a) => tamanhoEmMb(a.tamanhoBytes) },
+                  {
+                    header: 'Enviado em',
+                    render: (a) => new Date(a.enviadoEm).toLocaleString('pt-BR'),
+                  },
+                  {
+                    header: 'Status',
+                    render: (a) => (
+                      <Badge variant={corStatusArquivo(a.status)}>{a.status}</Badge>
+                    ),
+                  },
+                  { header: 'Observação', render: (a) => a.observacao || '—' },
                 ]}
-                error={erros.tipo}
               />
-
-              <FileInput
-                key={chaveArquivo}
-                label="Arquivo (PDF até 20 MB)"
-                name="arquivo"
-                accept="application/pdf"
-                onChange={escolherArquivo}
-                error={erros.arquivo}
-              />
-
-              <Button type="submit" disabled={enviando}>
-                {enviando ? 'Enviando...' : 'Enviar'}
-              </Button>
-            </form>
-          </Card>
-
-          <h4 className="mt-4">Histórico de versões</h4>
-          <Table
-            data={arquivos}
-            columns={[
-              { header: 'Versão', render: (a) => `v${a.versao}` },
-              { header: 'Tipo', render: (a) => a.tipo },
-              { header: 'Arquivo', render: (a) => a.nomeOriginal },
-              { header: 'Tamanho', render: (a) => tamanhoEmMb(a.tamanhoBytes) },
-              {
-                header: 'Enviado em',
-                render: (a) => new Date(a.enviadoEm).toLocaleString('pt-BR'),
-              },
-              {
-                header: 'Status',
-                render: (a) => (
-                  <Badge variant={corStatusArquivo(a.status)}>{a.status}</Badge>
-                ),
-              },
-              { header: 'Observação', render: (a) => a.observacao || '—' },
-            ]}
-          />
-        </>
+            </Card>
+          </div>
+        </div>
       )}
     </div>
   );
