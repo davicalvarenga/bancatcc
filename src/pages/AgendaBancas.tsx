@@ -291,7 +291,7 @@ export default function AgendaBancas() {
             ) : b.status === 'REALIZADA' ? (
               <Button
                 size="sm"
-                variant="outline-dark"
+                variant="outline-secondary"
                 onClick={() => navigate(`/ata/${b.id}`)}
               >
                 Ata
