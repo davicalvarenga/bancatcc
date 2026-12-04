@@ -4,12 +4,14 @@ import type { PerfilUsuario } from './models/Usuario';
 import { authService } from './services/authService';
 import Navbar from './components/Navbar';
 import Sidebar, { type MenuItem } from './components/Sidebar';
+import EnvioPdf from './pages/EnvioPdf';
 import Login from './pages/Login';
 import PainelAluno from './pages/PainelAluno';
 import PainelProfessor from './pages/PainelProfessor';
 import Periodos from './pages/Periodos';
 import Professores from './pages/Professores';
 import Salas from './pages/Salas';
+import SolicitarBanca from './pages/SolicitarBanca';
 
 interface RotaProtegidaProps {
   perfis: PerfilUsuario[];
@@ -45,7 +47,11 @@ function Layout() {
       ];
       break;
     case 'ALUNO':
-      itensMenu = [{ rotulo: 'Meu TCC', caminho: '/aluno' }];
+      itensMenu = [
+        { rotulo: 'Meu TCC', caminho: '/aluno' },
+        { rotulo: 'Envio de PDF', caminho: '/envio-pdf' },
+        { rotulo: 'Solicitar banca', caminho: '/solicitar-banca' },
+      ];
       break;
     case 'PROFESSOR':
       itensMenu = [{ rotulo: 'Orientações', caminho: '/professor' }];
@@ -113,6 +119,22 @@ export default function App() {
           element={
             <RotaProtegida perfis={['ALUNO']}>
               <PainelAluno />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="/envio-pdf"
+          element={
+            <RotaProtegida perfis={['ALUNO']}>
+              <EnvioPdf />
+            </RotaProtegida>
+          }
+        />
+        <Route
+          path="/solicitar-banca"
+          element={
+            <RotaProtegida perfis={['ALUNO']}>
+              <SolicitarBanca />
             </RotaProtegida>
           }
         />

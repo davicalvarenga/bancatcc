@@ -62,6 +62,15 @@
             "perfil": "COORDENADOR",
             "ativo": true,
             "criadoEm": "2026-11-20T10:30:00"
+        },
+        {
+            "id": 8,
+            "nome": "Mariana Souza",
+            "email": "mariana.souza@pucgo.edu.br",
+            "senha": "123",
+            "perfil": "ALUNO",
+            "ativo": true,
+            "criadoEm": "2026-12-04T10:00:00.000Z"
         }
     ],
     "cursos": [
@@ -84,6 +93,12 @@
             "usuarioId": 2,
             "cursoId": 1,
             "matricula": "20241002"
+        },
+        {
+            "id": 3,
+            "usuarioId": 8,
+            "cursoId": 1,
+            "matricula": "20241003"
         }
     ],
     "professores": [
@@ -247,9 +262,9 @@
         {
             "id": 2,
             "tccId": 1,
-            "salaId": 2,
+            "salaId": 1,
             "arquivoAvaliadoId": 1,
-            "dataHoraInicio": "2026-12-12T16:00:00",
+            "dataHoraInicio": "2026-12-10T14:30:00",
             "duracaoMinutos": 60,
             "modalidade": "PRESENCIAL",
             "linkRemoto": "",

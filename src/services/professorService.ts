@@ -13,6 +13,9 @@ export const professorService = {
 
   buscarPorId: (id: number) => request<Professor>(`/professores/${id}`),
 
+  buscarPorUsuario: (usuarioId: number) =>
+    request<Professor[]>(`/professores?usuarioId=${usuarioId}`),
+
   criar: (dados: NovoProfessor) =>
     request<Professor>('/professores', {
       method: 'POST',

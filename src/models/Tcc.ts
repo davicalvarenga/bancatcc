@@ -20,4 +20,25 @@ export interface Tcc {
   criadoEm: string;
 }
 
+export function corStatusTcc(
+  status: StatusTcc
+): 'secondary' | 'info' | 'primary' | 'success' | 'warning' | 'danger' | 'dark' {
+  switch (status) {
+    case 'EM_ANDAMENTO':
+      return 'secondary';
+    case 'APTO_BANCA':
+      return 'info';
+    case 'AGENDADO':
+      return 'primary';
+    case 'APROVADO':
+      return 'success';
+    case 'APROVADO_COM_RESSALVAS':
+      return 'warning';
+    case 'REPROVADO':
+      return 'danger';
+    case 'CONCLUIDO':
+      return 'dark';
+  }
+}
+
 export type NovoTcc = Omit<Tcc, 'id'>;

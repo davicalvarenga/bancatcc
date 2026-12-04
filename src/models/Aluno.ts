@@ -1,6 +1,10 @@
+import type { Usuario } from './Usuario';
+
 export interface Aluno {
   id: number;
   usuarioId: number;
   cursoId: number;
   matricula: string;
 }
+
+export type AlunoComUsuario = Aluno & { usuario: Usuario };
