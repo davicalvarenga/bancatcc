@@ -1,19 +1,20 @@
-# BancaTCC
+# BancaTCC — Sistema de Gestão de Bancas de TCC
 
-Sistema de agendamento de banca de TCC e postagem do PDF.
+Aplicação web desenvolvida em React, TypeScript e Bootstrap para o gerenciamento do fluxo de Trabalho de Conclusão de Curso (TCC), contemplando cadastros administrativos, submissão e validação de versões em PDF, aprovação pelo orientador, solicitação e agenda de bancas com prevenção de conflito de sala e registro de avaliações com cálculo automático do resultado final.
 
-Trabalho N2 de Técnicas de Construção de Software.
+## Tecnologias utilizadas
 
-## Integrantes
+- **Front-end:** React, TypeScript (`"strict": true`), Vite, React Router DOM, Bootstrap 5
+- **API simulada:** JSON Server (`db.json`)
+- **Qualidade de código:** TypeScript Compiler (`tsc -b`) e ESLint
 
-- Davi Coelho de Alvarenga
+## Estrutura do projeto
 
-## Como executar
-
-```bash
-npm install
-npm run api
-npm run dev
-```
-
-A API sobe em http://localhost:3001 e a aplicação em http://localhost:5173.
+```text
+src/
+├── components/   # Componentes reutilizáveis de interface (Alert, Badge, Button, Card, FileInput, Input, Modal, Navbar, Select, Sidebar, Table, TextArea)
+├── models/       # Interfaces do MER, tipos e regras de negócio puras
+├── pages/        # Páginas da aplicação por funcionalidade e perfil
+├── services/     # Camada de comunicação HTTP com o JSON Server e autenticação (localStorage)
+├── App.tsx       # Definição de rotas, proteção por perfil e layout principal
+└── main.tsx      # Ponto de entrada com BrowserRouter e Bootstrap
