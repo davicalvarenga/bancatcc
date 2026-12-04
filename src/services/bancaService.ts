@@ -27,4 +27,9 @@ export const bancaService = {
       method: 'PATCH',
       body: JSON.stringify(dados),
     }),
+
+  excluir: (id: number) =>
+    request<void>(`/bancas/${id}`, {
+      method: 'DELETE',
+    }),
 };
