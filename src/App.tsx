@@ -1,5 +1,5 @@
-import Salas from './pages/Salas';
+import Periodos from './pages/Periodos';
 
 export default function App() {
-  return <Salas />;
+  return <Periodos />;
 }
