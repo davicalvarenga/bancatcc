@@ -173,6 +173,8 @@ export default function AvaliacaoBanca() {
         await tccService.atualizar(banca.tccId, { status: resultado });
         await notificacaoService.notificarAlunoDoTcc(
           banca.tccId,
+          banca.id,
+          'RESULTADO',
           `Sua banca foi encerrada: nota final ${notaFinal}, resultado ${resultado}.`
         );
         setSucesso(

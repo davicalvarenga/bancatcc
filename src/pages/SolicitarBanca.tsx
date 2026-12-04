@@ -263,6 +263,8 @@ export default function SolicitarBanca() {
         if (prof) {
           await notificacaoService.notificar(
             prof.usuarioId,
+            banca.id,
+            'CONVITE',
             `Você foi convidado como ${m.papel} para a banca do TCC "${tcc.titulo}".`
           );
         }

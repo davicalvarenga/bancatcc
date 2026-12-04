@@ -109,6 +109,8 @@ export default function AgendaBancas() {
       await tccService.atualizar(b.tccId, { status: 'AGENDADO' });
       await notificacaoService.notificarAlunoDoTcc(
         b.tccId,
+        b.id,
+        'AGENDAMENTO',
         `Sua banca foi confirmada para ${new Date(b.dataHoraInicio).toLocaleString('pt-BR')}.`
       );
       setSucesso('Banca confirmada');
@@ -129,6 +131,8 @@ export default function AgendaBancas() {
       await tccService.atualizar(b.tccId, { status: 'APTO_BANCA' });
       await notificacaoService.notificarAlunoDoTcc(
         b.tccId,
+        b.id,
+        'AGENDAMENTO',
         'Sua banca foi cancelada pela coordenação.'
       );
       setSucesso('Banca cancelada');
@@ -219,6 +223,8 @@ export default function AgendaBancas() {
       await bancaService.atualizar(editando.id, dados);
       await notificacaoService.notificarAlunoDoTcc(
         editando.tccId,
+        editando.id,
+        'AGENDAMENTO',
         `Sua banca foi reagendada para ${new Date(dataHoraInicio).toLocaleString('pt-BR')}.`
       );
       setEditando(null);

@@ -1,14 +1,25 @@
 import { request } from './api';
 import type { Aluno } from '../models/Aluno';
-import type { Notificacao, NovaNotificacao } from '../models/Notificacao';
+import type {
+  Notificacao,
+  NovaNotificacao,
+  TipoNotificacao,
+} from '../models/Notificacao';
 import type { Tcc } from '../models/Tcc';
 
-function notificar(usuarioId: number, mensagem: string): Promise<Notificacao> {
+function notificar(
+  usuarioId: number,
+  bancaId: number,
+  tipo: TipoNotificacao,
+  mensagem: string
+): Promise<Notificacao> {
   const dados: NovaNotificacao = {
     usuarioId,
+    bancaId,
+    tipo,
     mensagem,
     lida: false,
-    criadaEm: new Date().toISOString(),
+    enviadaEm: new Date().toISOString(),
   };
 
   return request<Notificacao>('/notificacoes', {
@@ -20,7 +31,7 @@ function notificar(usuarioId: number, mensagem: string): Promise<Notificacao> {
 export const notificacaoService = {
   listarPorUsuario: (usuarioId: number) =>
     request<Notificacao[]>(
-      `/notificacoes?usuarioId=${usuarioId}&_sort=criadaEm&_order=desc`
+      `/notificacoes?usuarioId=${usuarioId}&_sort=enviadaEm&_order=desc`
     ),
 
   marcarComoLida: (id: number) =>
@@ -33,11 +44,13 @@ export const notificacaoService = {
 
   notificarAlunoDoTcc: async (
     tccId: number,
+    bancaId: number,
+    tipo: TipoNotificacao,
     mensagem: string
   ): Promise<Notificacao> => {
     const tcc = await request<Tcc & { aluno: Aluno }>(
       `/tccs/${tccId}?_expand=aluno`
     );
-    return notificar(tcc.aluno.usuarioId, mensagem);
+    return notificar(tcc.aluno.usuarioId, bancaId, tipo, mensagem);
   },
 };

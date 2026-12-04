@@ -103,7 +103,11 @@ export default function Notificacoes() {
           columns={[
             {
               header: 'Data',
-              render: (n) => new Date(n.criadaEm).toLocaleString('pt-BR'),
+              render: (n) => new Date(n.enviadaEm).toLocaleString('pt-BR'),
+            },
+            {
+              header: 'Tipo',
+              render: (n) => <Badge variant="info">{n.tipo}</Badge>,
             },
             { header: 'Mensagem', render: (n) => n.mensagem },
             {
