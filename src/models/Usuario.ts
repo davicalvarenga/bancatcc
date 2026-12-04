@@ -11,3 +11,5 @@ export interface Usuario {
 }
 
 export type NovoUsuario = Omit<Usuario, 'id'>;
+
+export type UsuarioLogado = Omit<Usuario, 'senha'>;

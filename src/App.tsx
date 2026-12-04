@@ -1,5 +1,10 @@
-import Professores from './pages/Professores';
+import { BrowserRouter } from 'react-router-dom';
+import Login from './pages/Login';
 
 export default function App() {
-  return <Professores />;
+  return (
+    <BrowserRouter>
+      <Login />
+    </BrowserRouter>
+  );
 }
