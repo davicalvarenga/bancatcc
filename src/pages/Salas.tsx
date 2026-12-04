@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { NovaSala, Sala } from '../models/Sala';
+import { bancaService } from '../services/bancaService';
 import { salaService } from '../services/salaService';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
@@ -21,6 +22,7 @@ export default function Salas() {
   const [salas, setSalas] = useState<Sala[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
+  const [erroAcao, setErroAcao] = useState('');
   const [sucesso, setSucesso] = useState('');
 
   const [modalAberto, setModalAberto] = useState(false);
@@ -66,16 +68,22 @@ export default function Salas() {
     setEditandoId(null);
     setErros({});
     setErroModal('');
+    setErroAcao('');
     setSucesso('');
     setModalAberto(true);
   }
 
   function abrirEdicao(sala: Sala) {
-    const { id: _id, ...dados } = sala;
-    setForm(dados);
+    setForm({
+      nome: sala.nome,
+      bloco: sala.bloco,
+      capacidade: sala.capacidade,
+      possuiProjetor: sala.possuiProjetor,
+    });
     setEditandoId(sala.id);
     setErros({});
     setErroModal('');
+    setErroAcao('');
     setSucesso('');
     setModalAberto(true);
   }
@@ -101,6 +109,29 @@ export default function Salas() {
     }
   }
 
+  async function excluir(sala: Sala) {
+    if (!window.confirm(`Excluir a sala ${sala.nome}?`)) return;
+
+    setErroAcao('');
+    setSucesso('');
+
+    try {
+      const bancas = await bancaService.listarPorSala(sala.id);
+      if (bancas.length > 0) {
+        setErroAcao(
+          `Não é possível excluir: a sala possui ${bancas.length} banca(s) vinculada(s).`
+        );
+        return;
+      }
+
+      await salaService.excluir(sala.id);
+      setSucesso('Sala excluída');
+      await carregar();
+    } catch {
+      setErroAcao('Não foi possível excluir a sala.');
+    }
+  }
+
   return (
     <div className="container py-4">
       <div className="d-flex justify-content-between align-items-center mb-3">
@@ -109,6 +140,7 @@ export default function Salas() {
       </div>
 
       {sucesso && <Alert variant="success">{sucesso}</Alert>}
+      {erroAcao && <Alert variant="danger">{erroAcao}</Alert>}
 
       {carregando ? (
         <div className="spinner-border" role="status" />
@@ -128,7 +160,7 @@ export default function Salas() {
               <Button size="sm" variant="outline-primary" onClick={() => abrirEdicao(s)}>
                 Editar
               </Button>
-              <Button size="sm" variant="danger">
+              <Button size="sm" variant="danger" onClick={() => excluir(s)}>
                 Excluir
               </Button>
             </div>
