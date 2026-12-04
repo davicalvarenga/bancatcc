@@ -82,7 +82,7 @@ Todos os 8 usuários do `db.json` usam a senha **`123`**:
 | RF15 | Disponibilidade do professor | Não implementado |
 | RF16 | Gerar ata | Não implementado |
 | RF17 | Notificações | Não implementado |
-| RF18 | Painel inicial | Implementado |
+| RF18 | Painel inicial | Implementado (acessível pelo primeiro item do menu de cada perfil) |
 
 ## Decisões de implementação
 
