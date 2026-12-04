@@ -10,6 +10,9 @@ export const tccService = {
   listarPorOrientador: (orientadorId: number) =>
     request<Tcc[]>(`/tccs?orientadorId=${orientadorId}`),
 
+  listarPorCoorientador: (coorientadorId: number) =>
+    request<Tcc[]>(`/tccs?coorientadorId=${coorientadorId}`),
+
   listarPorPeriodo: (periodoId: number) =>
     request<Tcc[]>(`/tccs?periodoId=${periodoId}`),
 
