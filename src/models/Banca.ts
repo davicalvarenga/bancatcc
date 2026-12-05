@@ -50,11 +50,38 @@ export function haConflito(
   });
 }
 
+// Regra de calendário: segunda a sexta em qualquer horário, sábado só pela
+// manhã (a banca precisa terminar até 12h) e nunca aos domingos.
+export const HORA_LIMITE_SABADO = 12;
+
+export function validarDiaDaBanca(
+  dataHoraInicio: string,
+  duracaoMinutos: number
+): string {
+  const inicio = new Date(dataHoraInicio);
+  const diaSemana = inicio.getDay(); // 0 = domingo, 6 = sábado
+
+  if (diaSemana === 0) {
+    return 'Não há bancas aos domingos';
+  }
+
+  if (diaSemana === 6) {
+    const limite = new Date(inicio);
+    limite.setHours(HORA_LIMITE_SABADO, 0, 0, 0);
+    const fim = inicio.getTime() + duracaoMinutos * 60000;
+    if (fim > limite.getTime()) {
+      return `Aos sábados a banca deve terminar até ${HORA_LIMITE_SABADO}h`;
+    }
+  }
+
+  return '';
+}
+
 export type BancaDetalhada = Banca & { tcc: Tcc; sala?: Sala };
 
 export function corStatusBanca(
   status: StatusBanca
-): 'warning' | 'primary' | 'info' | 'success' | 'secondary' {
+): 'warning' | 'primary' | 'info' | 'success' | 'danger' {
   switch (status) {
     case 'SOLICITADA':
       return 'warning';
@@ -65,7 +92,7 @@ export function corStatusBanca(
     case 'REALIZADA':
       return 'success';
     case 'CANCELADA':
-      return 'secondary';
+      return 'danger';
   }
 }
 

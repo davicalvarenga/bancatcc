@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { ArquivoTcc } from '../models/ArquivoTcc';
 import {
   haConflito,
+  validarDiaDaBanca,
   type Banca,
   type ModalidadeBanca,
   type NovaBanca,
@@ -23,6 +24,7 @@ import { tccService } from '../services/tccService';
 import { notificacaoService } from '../services/notificacaoService';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
+import CabecalhoPagina from '../components/CabecalhoPagina';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Select from '../components/Select';
@@ -157,6 +159,11 @@ export default function SolicitarBanca() {
       novosErros.duracaoMinutos = 'Informe uma duração inteira maior que zero';
     }
 
+    if (!novosErros.dataHoraInicio && !novosErros.duracaoMinutos) {
+      const erroDia = validarDiaDaBanca(dados.dataHoraInicio, duracao);
+      if (erroDia) novosErros.dataHoraInicio = erroDia;
+    }
+
     if (dados.modalidade === '') {
       novosErros.modalidade = 'Selecione a modalidade';
     }
@@ -286,8 +293,11 @@ export default function SolicitarBanca() {
   }));
 
   return (
-    <div className="py-4">
-      <h2 className="mb-3">Solicitar banca</h2>
+    <div>
+      <CabecalhoPagina
+        sobretitulo={tcc ? `TCC #${tcc.id} · ${tcc.titulo.toUpperCase()}` : 'ALUNO'}
+        titulo="Solicitar banca"
+      />
 
       {sucesso && <Alert variant="success">{sucesso}</Alert>}
 
@@ -302,7 +312,7 @@ export default function SolicitarBanca() {
       ) : bancaAtiva ? (
         <Alert variant="info">
           Sua banca está {bancaAtiva.status} para{' '}
-          {new Date(bancaAtiva.dataHoraInicio).toLocaleString('pt-BR')}.
+          {new Date(bancaAtiva.dataHoraInicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.
         </Alert>
       ) : tcc.status !== 'APTO_BANCA' ? (
         <Alert variant="info">
@@ -315,7 +325,10 @@ export default function SolicitarBanca() {
         </Alert>
       ) : (
         <form onSubmit={salvar}>
-          <p className="text-muted">TCC: {tcc.titulo}</p>
+          <Alert variant="info">
+            Bancas de segunda a sexta. Aos sábados, apenas pela manhã (a banca
+            precisa terminar até 12h). Não há bancas aos domingos.
+          </Alert>
           <div className="row g-4">
             <div className="col-12 col-lg-6">
               <Card title="1. Membros da banca">
