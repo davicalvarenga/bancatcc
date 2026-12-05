@@ -6,21 +6,23 @@ import type {
   TipoNotificacao,
 } from '../models/Notificacao';
 import type { Tcc } from '../models/Tcc';
+import type { Usuario } from '../models/Usuario';
 
+// bancaId é opcional no MER: avisos de envio de arquivo não estão ligados a uma banca.
 function notificar(
   usuarioId: number,
-  bancaId: number,
+  bancaId: number | undefined,
   tipo: TipoNotificacao,
   mensagem: string
 ): Promise<Notificacao> {
   const dados: NovaNotificacao = {
     usuarioId,
-    bancaId,
     tipo,
     mensagem,
     lida: false,
     enviadaEm: new Date().toISOString(),
   };
+  if (bancaId !== undefined) dados.bancaId = bancaId;
 
   return request<Notificacao>('/notificacoes', {
     method: 'POST',
@@ -52,5 +54,20 @@ export const notificacaoService = {
       `/tccs/${tccId}?_expand=aluno`
     );
     return notificar(tcc.aluno.usuarioId, bancaId, tipo, mensagem);
+  },
+
+  notificarCoordenadores: async (
+    bancaId: number,
+    tipo: TipoNotificacao,
+    mensagem: string
+  ): Promise<void> => {
+    const coordenadores = await request<Usuario[]>(
+      '/usuarios?perfil=COORDENADOR'
+    );
+    // Uma gravação por vez: o JSON Server com --watch pode cair com várias
+    // escritas simultâneas no db.json.
+    for (const c of coordenadores) {
+      await notificar(c.id, bancaId, tipo, mensagem);
+    }
   },
 };

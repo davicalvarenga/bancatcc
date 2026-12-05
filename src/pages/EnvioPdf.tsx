@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   corStatusArquivo,
+  LIMITE_OBSERVACAO_ALUNO,
   proximaVersao,
   tamanhoEmMb,
   validarArquivoPdf,
@@ -11,18 +12,23 @@ import type { Tcc } from '../models/Tcc';
 import { alunoService } from '../services/alunoService';
 import { arquivoService } from '../services/arquivoService';
 import { authService } from '../services/authService';
+import { notificacaoService } from '../services/notificacaoService';
+import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import CabecalhoPagina from '../components/CabecalhoPagina';
 import Card from '../components/Card';
 import FileInput from '../components/FileInput';
 import Select from '../components/Select';
 import Table from '../components/Table';
+import TextArea from '../components/TextArea';
 
 interface ErrosEnvio {
   tipo?: string;
   arquivo?: string;
+  observacaoAluno?: string;
 }
 
 export default function EnvioPdf() {
@@ -35,6 +41,7 @@ export default function EnvioPdf() {
 
   const [tipo, setTipo] = useState<TipoArquivo | ''>('');
   const [arquivo, setArquivo] = useState<File | null>(null);
+  const [observacaoAluno, setObservacaoAluno] = useState('');
   const [erros, setErros] = useState<ErrosEnvio>({});
   const [erroForm, setErroForm] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -97,6 +104,10 @@ export default function EnvioPdf() {
       }
     }
 
+    if (observacaoAluno.trim().length > LIMITE_OBSERVACAO_ALUNO) {
+      novosErros.observacaoAluno = `A observação deve ter no máximo ${LIMITE_OBSERVACAO_ALUNO} caracteres`;
+    }
+
     return novosErros;
   }
 
@@ -130,11 +141,29 @@ export default function EnvioPdf() {
         enviadoEm: new Date().toISOString(),
         status: 'PENDENTE',
         observacao: '',
+        observacaoAluno: observacaoAluno.trim(),
       });
+
+      // Avisa o orientador (RF17). Uma falha aqui não desfaz o envio.
+      try {
+        const orientador = await professorService.buscarPorId(tcc.orientadorId);
+        const mensagem = observacaoAluno.trim()
+          ? `${usuario.nome} enviou a versão v${versao} do TCC "${tcc.titulo}": "${observacaoAluno.trim()}"`
+          : `${usuario.nome} enviou a versão v${versao} do TCC "${tcc.titulo}".`;
+        await notificacaoService.notificar(
+          orientador.usuarioId,
+          undefined,
+          'ENVIO_ARQUIVO',
+          mensagem
+        );
+      } catch {
+        // o envio já foi registrado; o aviso é complementar
+      }
 
       setArquivos(await arquivoService.listarPorTcc(tcc.id));
       setTipo('');
       setArquivo(null);
+      setObservacaoAluno('');
       setChaveArquivo(chaveArquivo + 1);
       setSucesso(`Versão ${versao} enviada com sucesso`);
     } catch {
@@ -145,8 +174,15 @@ export default function EnvioPdf() {
   }
 
   return (
-    <div className="py-4">
-      <h2 className="mb-3">Envio de PDF</h2>
+    <div>
+      <CabecalhoPagina
+        sobretitulo={
+          tcc
+            ? `TCC #${tcc.id} · ${arquivos.length} VERSÃO(ÕES) ENVIADA(S)`
+            : 'ALUNO'
+        }
+        titulo="Envio de PDF"
+      />
 
       {sucesso && <Alert variant="success">{sucesso}</Alert>}
 
@@ -169,7 +205,10 @@ export default function EnvioPdf() {
                   label="Tipo de envio"
                   name="tipo"
                   value={tipo}
-                  onChange={(e) => setTipo(e.target.value as TipoArquivo | '')}
+                  onChange={(e) => {
+                    setTipo(e.target.value as TipoArquivo | '');
+                    setErros({ ...erros, tipo: undefined });
+                  }}
                   options={[
                     { value: 'PRE_BANCA', label: 'Pré-banca' },
                     { value: 'VERSAO_CORRIGIDA', label: 'Versão corrigida' },
@@ -187,6 +226,25 @@ export default function EnvioPdf() {
                   error={erros.arquivo}
                 />
 
+                <TextArea
+                  label="Observações para o orientador (opcional)"
+                  name="observacaoAluno"
+                  rows={4}
+                  value={observacaoAluno}
+                  onChange={(e) => {
+                    setObservacaoAluno(e.target.value);
+                    if (erros.observacaoAluno) {
+                      setErros({ ...erros, observacaoAluno: undefined });
+                    }
+                  }}
+                  error={erros.observacaoAluno}
+                />
+                <p
+                  className={`bt-mono small text-end mt-n2 mb-3 ${observacaoAluno.trim().length > LIMITE_OBSERVACAO_ALUNO ? 'text-danger' : 'text-muted'}`}
+                >
+                  {observacaoAluno.trim().length}/{LIMITE_OBSERVACAO_ALUNO}
+                </p>
+
                 <Button type="submit" className="w-100" disabled={enviando}>
                   {enviando ? 'Enviando...' : 'Enviar'}
                 </Button>
@@ -194,18 +252,59 @@ export default function EnvioPdf() {
             </Card>
           </div>
 
+          <div className="col-12 col-lg-6">
+            <section className="bt-caixa-escura h-100 d-flex flex-column gap-2">
+              <h2 className="bt-rotulo mb-1" style={{ color: 'var(--bt-limao)' }}>
+                Regras do envio
+              </h2>
+              <div className="d-flex justify-content-between gap-2">
+                <span>Formato aceito</span>
+                <strong className="bt-mono">PDF</strong>
+              </div>
+              <div className="d-flex justify-content-between gap-2">
+                <span>Tamanho máximo</span>
+                <strong className="bt-mono">20 MB</strong>
+              </div>
+              <div className="d-flex justify-content-between gap-2">
+                <span>Próxima versão</span>
+                <strong className="bt-mono">v{proximaVersao(arquivos)}</strong>
+              </div>
+              <p className="small mb-0 mt-2" style={{ color: '#c9ccd2' }}>
+                Cada envio fica PENDENTE até o orientador aprovar ou rejeitar.
+                O orientador recebe uma notificação com a sua observação. A
+                banca só pode ser solicitada com uma pré-banca aprovada.
+              </p>
+            </section>
+          </div>
+
           <div className="col-12">
             <Card title="Histórico de versões">
               <Table
                 data={arquivos}
                 columns={[
-                  { header: 'Versão', render: (a) => `v${a.versao}` },
-                  { header: 'Tipo', render: (a) => a.tipo },
-                  { header: 'Arquivo', render: (a) => a.nomeOriginal },
-                  { header: 'Tamanho', render: (a) => tamanhoEmMb(a.tamanhoBytes) },
                   {
-                    header: 'Enviado em',
-                    render: (a) => new Date(a.enviadoEm).toLocaleString('pt-BR'),
+                    header: 'Versão',
+                    render: (a) => (
+                      <>
+                        <strong className="bt-mono">v{a.versao}</strong>
+                        <div className="small text-muted">{a.tipo}</div>
+                      </>
+                    ),
+                  },
+                  {
+                    header: 'Arquivo',
+                    render: (a) => (
+                      <>
+                        <div className="text-break">{a.nomeOriginal}</div>
+                        <div className="bt-mono small text-muted">
+                          {tamanhoEmMb(a.tamanhoBytes)} ·{' '}
+                          {new Date(a.enviadoEm).toLocaleString('pt-BR', {
+                            dateStyle: 'short',
+                            timeStyle: 'short',
+                          })}
+                        </div>
+                      </>
+                    ),
                   },
                   {
                     header: 'Status',
@@ -213,7 +312,26 @@ export default function EnvioPdf() {
                       <Badge variant={corStatusArquivo(a.status)}>{a.status}</Badge>
                     ),
                   },
-                  { header: 'Observação', render: (a) => a.observacao || '—' },
+                  {
+                    header: 'Observações',
+                    render: (a) =>
+                      !a.observacaoAluno && !a.observacao ? (
+                        '—'
+                      ) : (
+                        <div className="small" style={{ maxWidth: 360 }}>
+                          {a.observacaoAluno && (
+                            <div>
+                              <strong>Você:</strong> {a.observacaoAluno}
+                            </div>
+                          )}
+                          {a.observacao && (
+                            <div>
+                              <strong>Orientador:</strong> {a.observacao}
+                            </div>
+                          )}
+                        </div>
+                      ),
+                  },
                 ]}
               />
             </Card>

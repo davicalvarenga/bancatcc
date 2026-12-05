@@ -19,8 +19,13 @@ export interface ArquivoTcc {
   hashSha256: string;
   enviadoEm: string;
   status: StatusArquivo;
+  // Retorno do orientador ao aprovar ou rejeitar (campo do MER).
   observacao: string;
+  // Mensagem do aluno para o orientador no momento do envio (extensão do MER).
+  observacaoAluno?: string;
 }
+
+export const LIMITE_OBSERVACAO_ALUNO = 500;
 
 export type NovoArquivoTcc = Omit<ArquivoTcc, 'id'>;
 
