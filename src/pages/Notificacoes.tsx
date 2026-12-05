@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import type { Notificacao } from '../models/Notificacao';
 import { authService } from '../services/authService';
 import { notificacaoService } from '../services/notificacaoService';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import CabecalhoPagina from '../components/CabecalhoPagina';
 import Table from '../components/Table';
 
 export default function Notificacoes() {
@@ -14,6 +16,10 @@ export default function Notificacoes() {
   const [sucesso, setSucesso] = useState('');
   const [notificacoes, setNotificacoes] = useState<Notificacao[]>([]);
   const [atualizando, setAtualizando] = useState(false);
+  // Função do Layout que reconta as não lidas do menu.
+  const { atualizarNaoLidas } = useOutletContext<{
+    atualizarNaoLidas: () => void;
+  }>();
 
   async function carregar() {
     try {
@@ -44,6 +50,7 @@ export default function Notificacoes() {
       await notificacaoService.marcarComoLida(id);
       setSucesso('Notificação marcada como lida.');
       await carregar();
+      atualizarNaoLidas();
     } catch {
       setErroAcao('Não foi possível marcar a notificação como lida.');
     } finally {
@@ -60,11 +67,14 @@ export default function Notificacoes() {
     setAtualizando(true);
 
     try {
-      await Promise.all(
-        naoLidas.map((n) => notificacaoService.marcarComoLida(n.id))
-      );
+      // Uma gravação por vez: o JSON Server com --watch pode cair com
+      // várias escritas simultâneas no db.json.
+      for (const n of naoLidas) {
+        await notificacaoService.marcarComoLida(n.id);
+      }
       setSucesso('Todas as notificações foram marcadas como lidas.');
       await carregar();
+      atualizarNaoLidas();
     } catch {
       setErroAcao('Não foi possível marcar todas as notificações como lidas.');
     } finally {
@@ -75,12 +85,13 @@ export default function Notificacoes() {
   const possuiNaoLidas = notificacoes.some((n) => !n.lida);
 
   return (
-    <div className="py-4">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2 className="mb-0">Notificações</h2>
+    <div>
+      <CabecalhoPagina
+        sobretitulo={`${notificacoes.filter((n) => !n.lida).length} NÃO LIDA(S) · ${notificacoes.length} NO TOTAL`}
+        titulo="Notificações"
+      >
         {!carregando && !erro && possuiNaoLidas && (
           <Button
-            size="sm"
             variant="outline-secondary"
             onClick={marcarTodasComoLidas}
             disabled={atualizando}
@@ -88,7 +99,7 @@ export default function Notificacoes() {
             Marcar todas como lidas
           </Button>
         )}
-      </div>
+      </CabecalhoPagina>
 
       {sucesso && <Alert variant="success">{sucesso}</Alert>}
       {erroAcao && <Alert variant="danger">{erroAcao}</Alert>}
@@ -103,7 +114,7 @@ export default function Notificacoes() {
           columns={[
             {
               header: 'Data',
-              render: (n) => new Date(n.enviadaEm).toLocaleString('pt-BR'),
+              render: (n) => new Date(n.enviadaEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
             },
             {
               header: 'Tipo',

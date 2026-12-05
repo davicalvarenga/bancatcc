@@ -3,6 +3,7 @@ import type { NovoPeriodo, Periodo } from '../models/Periodo';
 import { periodoService } from '../services/periodoService';
 import { tccService } from '../services/tccService';
 import Alert from '../components/Alert';
+import CabecalhoPagina from '../components/CabecalhoPagina';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Modal from '../components/Modal';
@@ -157,11 +158,13 @@ export default function Periodos() {
   }
 
   return (
-    <div className="py-4">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2>Períodos Letivos</h2>
-        <Button onClick={abrirNovo}>Novo período</Button>
-      </div>
+    <div>
+      <CabecalhoPagina
+        sobretitulo="COORDENAÇÃO · JANELAS DE AGENDAMENTO E PRAZOS"
+        titulo="Períodos letivos"
+      >
+        <Button onClick={abrirNovo}>+ Novo período</Button>
+      </CabecalhoPagina>
 
       {sucesso && <Alert variant="success">{sucesso}</Alert>}
       {erroAcao && <Alert variant="danger">{erroAcao}</Alert>}

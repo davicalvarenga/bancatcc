@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { paginaInicial } from '../models/Usuario';
 import { authService } from '../services/authService';
 import { usuarioService } from '../services/usuarioService';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
-import Card from '../components/Card';
 import Input from '../components/Input';
 
 interface ErrosLogin {
@@ -63,18 +63,7 @@ export default function Login() {
       }
 
       authService.entrar(usuario);
-
-      switch (usuario.perfil) {
-        case 'ALUNO':
-          navigate('/aluno');
-          break;
-        case 'PROFESSOR':
-          navigate('/professor');
-          break;
-        case 'COORDENADOR':
-          navigate('/salas');
-          break;
-      }
+      navigate(paginaInicial(usuario.perfil));
     } catch {
       setErroLogin('Não foi possível conectar ao servidor. A API está rodando?');
     } finally {
@@ -82,55 +71,79 @@ export default function Login() {
     }
   }
 
+  // Quem já está logado vai direto para a página inicial do seu perfil.
+  const logado = authService.usuarioLogado();
+  if (logado) {
+    return <Navigate to={paginaInicial(logado.perfil)} replace />;
+  }
+
   return (
-    <div className="container-fluid">
-      <div className="row min-vh-100">
-        <div
-          className="col-md-6 d-none d-md-flex flex-column justify-content-center p-5 text-white"
-          style={{ background: 'linear-gradient(135deg, #14284b, #2b5aa8)' }}
-        >
-          <h1 className="fw-bold">BancaTCC</h1>
-          <p className="fs-5 text-white-50">
-            Agende sua banca de TCC, envie o PDF e acompanhe a avaliação em um
-            só lugar.
+    <div className="bt-login">
+      <header className="d-flex align-items-center justify-content-between gap-3 px-3 px-md-5 py-4">
+        <span className="bt-logo">
+          banca<span>/</span>tcc
+        </span>
+        <span className="bt-mono small text-muted">PUC GOIÁS · CIÊNCIA DA COMPUTAÇÃO</span>
+      </header>
+
+      <main className="flex-grow-1 d-flex flex-wrap align-items-center gap-5 px-3 px-md-5 pb-5">
+        <section className="flex-grow-1" style={{ flexBasis: 480, minWidth: 0 }}>
+          <h1 className="bt-login-titulo">
+            Defenda
+            <br />
+            seu <span className="bt-destaque">TCC.</span>
+          </h1>
+          <p className="fs-5 mt-4 mb-0" style={{ maxWidth: 520 }}>
+            Envie o PDF, marque a banca sem conflito de sala e acompanhe nota
+            e ata no mesmo lugar.
           </p>
-        </div>
-        <div className="col-12 col-md-6 d-flex align-items-center justify-content-center bg-body-tertiary p-4">
-          <div className="w-100" style={{ maxWidth: 420 }}>
-            <Card title="Entrar">
-              <p className="text-muted small">Use seu e-mail institucional</p>
-              {erroLogin && <Alert variant="danger">{erroLogin}</Alert>}
+        </section>
 
-              <form onSubmit={entrar}>
-                <Input
-                  label="E-mail"
-                  name="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  error={erros.email}
-                />
-
-                <Input
-                  label="Senha"
-                  name="senha"
-                  type="password"
-                  value={senha}
-                  onChange={(e) => setSenha(e.target.value)}
-                  error={erros.senha}
-                />
-
-                <Button type="submit" className="w-100" disabled={carregando}>
-                  {carregando && (
-                    <span className="spinner-border spinner-border-sm me-2" />
-                  )}
-                  {carregando ? 'Entrando...' : 'Entrar'}
-                </Button>
-              </form>
-            </Card>
+        <form className="bt-login-form" onSubmit={entrar} noValidate>
+          <div className="d-flex align-items-baseline justify-content-between">
+            <h2 className="mb-1">Entrar</h2>
+            <span className="bt-mono small text-muted">RF01</span>
           </div>
-        </div>
-      </div>
+          <p className="text-muted small">Use seu e-mail institucional.</p>
+
+          {erroLogin && <Alert variant="danger">{erroLogin}</Alert>}
+
+          <Input
+            label="E-mail"
+            name="email"
+            type="email"
+            placeholder="nome.sobrenome@pucgo.edu.br"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={erros.email}
+          />
+
+          <Input
+            label="Senha"
+            name="senha"
+            type="password"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            error={erros.senha}
+          />
+
+          <Button type="submit" className="w-100 py-2" disabled={carregando}>
+            {carregando && (
+              <span className="spinner-border spinner-border-sm me-2" />
+            )}
+            {carregando ? 'Entrando...' : 'Entrar →'}
+          </Button>
+        </form>
+      </main>
+
+      <footer className="bt-faixa-etapas" aria-label="Etapas do processo">
+        <span>01 CADASTRO</span>
+        <span>02 PDF PRÉ-BANCA</span>
+        <span>03 APROVAÇÃO</span>
+        <span style={{ color: 'var(--bt-limao)' }}>04 BANCA</span>
+        <span>05 ATA</span>
+        <span>06 VERSÃO FINAL</span>
+      </footer>
     </div>
   );
 }

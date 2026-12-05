@@ -13,3 +13,14 @@ export interface Usuario {
 export type NovoUsuario = Omit<Usuario, 'id'>;
 
 export type UsuarioLogado = Omit<Usuario, 'senha'>;
+
+export function paginaInicial(perfil: PerfilUsuario): string {
+  switch (perfil) {
+    case 'ALUNO':
+      return '/aluno';
+    case 'PROFESSOR':
+      return '/professor';
+    case 'COORDENADOR':
+      return '/salas';
+  }
+}

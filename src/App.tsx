@@ -46,6 +46,9 @@ function Layout() {
   const location = useLocation();
   const usuario = authService.usuarioLogado();
   const [naoLidas, setNaoLidas] = useState(0);
+  // Incrementado pela página de notificações para recontar as não lidas
+  // sem precisar trocar de rota.
+  const [versaoNotificacoes, setVersaoNotificacoes] = useState(0);
   const usuarioId = usuario?.id;
 
   useEffect(() => {
@@ -54,7 +57,7 @@ function Layout() {
       .listarPorUsuario(usuarioId)
       .then((lista) => setNaoLidas(lista.filter((n) => !n.lida).length))
       .catch(() => setNaoLidas(0));
-  }, [usuarioId, location.pathname]);
+  }, [usuarioId, location.pathname, versaoNotificacoes]);
 
   if (!usuario) {
     return <Navigate to="/" replace />;
@@ -100,26 +103,17 @@ function Layout() {
   }
 
   return (
-    <div className="container-fluid">
-      <div className="row min-vh-100">
-        <aside
-          className="col-12 col-md-3 col-lg-2 p-3"
-          style={{ backgroundColor: '#14284b' }}
-        >
-          <h4 className="text-white fw-bold px-2 my-3">BancaTCC</h4>
-          <Sidebar itens={itensMenu} />
-        </aside>
-        <div className="col-12 col-md-9 col-lg-10 p-0 bg-body-tertiary">
-          <Navbar
-            nomeUsuario={usuario.nome}
-            perfil={usuario.perfil}
-            onSair={sair}
-          />
-          <main className="px-4">
-            <Outlet />
-          </main>
-        </div>
-      </div>
+    <div className="min-vh-100">
+      <Navbar nomeUsuario={usuario.nome} perfil={usuario.perfil} onSair={sair}>
+        <Sidebar itens={itensMenu} />
+      </Navbar>
+      <main className="bt-conteudo">
+        <Outlet
+          context={{
+            atualizarNaoLidas: () => setVersaoNotificacoes((v) => v + 1),
+          }}
+        />
+      </main>
     </div>
   );
 }

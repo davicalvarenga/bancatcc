@@ -8,6 +8,7 @@ import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
 import { usuarioService } from '../services/usuarioService';
 import Alert from '../components/Alert';
+import CabecalhoPagina from '../components/CabecalhoPagina';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Input from '../components/Input';
@@ -138,10 +139,10 @@ export default function Professores() {
     if (Object.keys(novosErros).length > 0) return;
 
     setErroModal('');
+    // O login compara o e-mail em minúsculas, então ele é gravado assim.
+    const email = form.email.trim().toLowerCase();
     try {
-      const usuariosComEmail = await usuarioService.buscarPorEmail(
-        form.email.trim()
-      );
+      const usuariosComEmail = await usuarioService.buscarPorEmail(email);
       const emailDuplicado = usuariosComEmail.some(
         (u) => editando === null || u.id !== editando.usuarioId
       );
@@ -154,7 +155,7 @@ export default function Professores() {
       if (editando === null) {
         const usuario = await usuarioService.criar({
           nome: form.nome.trim(),
-          email: form.email.trim(),
+          email,
           senha: form.senha,
           perfil: 'PROFESSOR',
           ativo: true,
@@ -172,7 +173,7 @@ export default function Professores() {
       } else {
         await usuarioService.atualizar(editando.usuarioId, {
           nome: form.nome.trim(),
-          email: form.email.trim(),
+          email,
         });
 
         await professorService.atualizar(editando.id, {
@@ -222,11 +223,13 @@ export default function Professores() {
   }
 
   return (
-    <div className="py-4">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2>Professores</h2>
-        <Button onClick={abrirNovo}>Novo professor</Button>
-      </div>
+    <div>
+      <CabecalhoPagina
+        sobretitulo={`COORDENAÇÃO · ${professores.length} PROFESSOR(ES) · ${professores.filter((p) => p.externo).length} EXTERNO(S)`}
+        titulo="Professores"
+      >
+        <Button onClick={abrirNovo}>+ Novo professor</Button>
+      </CabecalhoPagina>
 
       {sucesso && <Alert variant="success">{sucesso}</Alert>}
       {erroAcao && <Alert variant="danger">{erroAcao}</Alert>}

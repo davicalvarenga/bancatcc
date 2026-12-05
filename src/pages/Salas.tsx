@@ -3,6 +3,7 @@ import type { NovaSala, Sala } from '../models/Sala';
 import { bancaService } from '../services/bancaService';
 import { salaService } from '../services/salaService';
 import Alert from '../components/Alert';
+import CabecalhoPagina from '../components/CabecalhoPagina';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Modal from '../components/Modal';
@@ -133,11 +134,13 @@ export default function Salas() {
   }
 
   return (
-    <div className="py-4">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2>Salas</h2>
-        <Button onClick={abrirNovo}>Nova sala</Button>
-      </div>
+    <div>
+      <CabecalhoPagina
+        sobretitulo={`COORDENAÇÃO · ${salas.length} SALA(S) CADASTRADA(S)`}
+        titulo="Salas"
+      >
+        <Button onClick={abrirNovo}>+ Nova sala</Button>
+      </CabecalhoPagina>
 
       {sucesso && <Alert variant="success">{sucesso}</Alert>}
       {erroAcao && <Alert variant="danger">{erroAcao}</Alert>}

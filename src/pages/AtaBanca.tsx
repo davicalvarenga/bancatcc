@@ -20,6 +20,7 @@ import { tccService } from '../services/tccService';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import CabecalhoPagina from '../components/CabecalhoPagina';
 import Card from '../components/Card';
 import Table from '../components/Table';
 
@@ -152,30 +153,36 @@ export default function AtaBanca() {
         </>
       ) : (
         <>
-          <h2 className="mb-3">Ata de defesa de TCC</h2>
+          <div className="bt-logo mb-4">
+            banca<span>/</span>tcc
+          </div>
+
+          <CabecalhoPagina
+            sobretitulo={`BANCA #${banca.id} · PUC GOIÁS · CIÊNCIA DA COMPUTAÇÃO`}
+            titulo="Ata de defesa de TCC"
+          />
 
           {erroAcao && <Alert variant="danger">{erroAcao}</Alert>}
 
-          <Card title={tcc.titulo}>
-            <p className="mb-1">
-              <strong>Aluno:</strong> {nomeAluno}
-            </p>
-            <p className="mb-1">
-              <strong>Data e hora:</strong>{' '}
-              {new Date(banca.dataHoraInicio).toLocaleString('pt-BR')}
-            </p>
-            <p className="mb-1">
-              <strong>Modalidade:</strong> {banca.modalidade}
-            </p>
-            <p className="mb-0">
-              <strong>Local:</strong>{' '}
-              {sala
-                ? `${sala.nome} (${sala.bloco})`
-                : banca.linkRemoto || '—'}
-            </p>
+          <Card title="Trabalho avaliado">
+            <h2 className="fs-3 mb-3">{tcc.titulo}</h2>
+            <dl className="bt-dl">
+              <dt>ALUNO</dt>
+              <dd>{nomeAluno}</dd>
+              <dt>DATA E HORA</dt>
+              <dd>{new Date(banca.dataHoraInicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</dd>
+              <dt>MODALIDADE</dt>
+              <dd>{banca.modalidade}</dd>
+              <dt>LOCAL</dt>
+              <dd>
+                {sala
+                  ? `${sala.nome} · ${sala.bloco}`
+                  : banca.linkRemoto || '—'}
+              </dd>
+            </dl>
           </Card>
 
-          <h4 className="mt-4">Membros da banca</h4>
+          <h2 className="bt-rotulo mt-4 mb-3">Membros da banca</h2>
           <Table
             data={membros}
             columns={[
@@ -197,11 +204,13 @@ export default function AtaBanca() {
 
           <div className="mt-4">
             <Card title="Resultado">
-              <p className="mb-2">
-                <strong>Nota final:</strong>{' '}
-                {banca.notaFinal !== undefined
-                  ? banca.notaFinal.toFixed(2)
-                  : '—'}
+              <p className="mb-2 d-flex align-items-baseline gap-3">
+                <span className="bt-rotulo">Nota final</span>
+                <span className="bt-contador-numero" style={{ fontSize: '3rem' }}>
+                  {banca.notaFinal !== undefined
+                    ? banca.notaFinal.toFixed(2)
+                    : '—'}
+                </span>
               </p>
               <p className="mb-2">
                 <strong>Resultado:</strong>{' '}
@@ -226,7 +235,7 @@ export default function AtaBanca() {
               {ata && (
                 <p className="mb-0 text-muted">
                   Ata registrada em{' '}
-                  {new Date(ata.geradaEm).toLocaleString('pt-BR')}
+                  {new Date(ata.geradaEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
                 </p>
               )}
             </Card>

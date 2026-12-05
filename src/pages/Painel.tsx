@@ -11,6 +11,7 @@ import { membroBancaService } from '../services/membroBancaService';
 import { professorService } from '../services/professorService';
 import { tccService } from '../services/tccService';
 import Alert from '../components/Alert';
+import CabecalhoPagina from '../components/CabecalhoPagina';
 import Card from '../components/Card';
 
 interface Acao {
@@ -29,8 +30,10 @@ export default function Painel() {
       const usuario = authService.usuarioLogado();
       if (!usuario) return;
 
+      // Indicadores por perfil: coordenador vê todas; professor, as bancas
+      // de que participa; aluno, as do próprio TCC.
       const todas = await bancaService.listar();
-      setBancas(todas);
+      let visiveis: Banca[] = todas;
 
       const lista: Acao[] = [];
 
@@ -54,6 +57,7 @@ export default function Painel() {
             usuario.id
           );
 
+          visiveis = [];
           if (professores.length > 0) {
             const professorId = professores[0].id;
 
@@ -80,11 +84,30 @@ export default function Painel() {
                   bancaService.buscarPorId(m.bancaId),
                   avaliacaoService.listarPorMembro(m.id),
                 ]);
-                return { banca, avaliada: avaliacoes.length > 0 };
+                return { membro: m, banca, avaliada: avaliacoes.length > 0 };
               })
             );
+            visiveis = participacoes.map((p) => p.banca);
+
+            const convitesPendentes = participacoes.filter(
+              (p) =>
+                p.membro.statusConvite === 'PENDENTE' &&
+                p.banca.status !== 'CANCELADA' &&
+                p.banca.status !== 'REALIZADA'
+            ).length;
+
+            if (convitesPendentes > 0) {
+              lista.push({
+                texto: `${convitesPendentes} convite(s) de banca para responder`,
+                caminho: '/professor',
+              });
+            }
+
             const bancasParaAvaliar = participacoes.filter(
-              (p) => p.banca.status === 'CONFIRMADA' && !p.avaliada
+              (p) =>
+                p.banca.status === 'CONFIRMADA' &&
+                p.membro.statusConvite === 'ACEITO' &&
+                !p.avaliada
             ).length;
 
             if (bancasParaAvaliar > 0) {
@@ -100,14 +123,17 @@ export default function Painel() {
         case 'ALUNO': {
           const alunos = await alunoService.buscarPorUsuario(usuario.id);
 
+          visiveis = [];
           if (alunos.length > 0) {
             const tccs = await tccService.listarPorAluno(alunos[0].id);
             lista.push(proximaAcaoAluno(tccs[0]?.status ?? null));
+            if (tccs[0]) visiveis = todas.filter((b) => b.tccId === tccs[0].id);
           }
           break;
         }
       }
 
+      setBancas(visiveis);
       setAcoes(lista);
     } catch {
       setErro('Não foi possível carregar o painel. A API está rodando?');
@@ -124,48 +150,56 @@ export default function Painel() {
   const confirmadas = bancas.filter((b) => b.status === 'CONFIRMADA').length;
   const realizadas = bancas.filter((b) => b.status === 'REALIZADA').length;
 
+  const usuario = authService.usuarioLogado();
+  const primeiroNome = usuario?.nome.split(' ')[0] ?? '';
+  const indicadores = [
+    { rotulo: 'Solicitadas', valor: solicitadas },
+    { rotulo: 'Confirmadas', valor: confirmadas },
+    { rotulo: 'Realizadas', valor: realizadas },
+  ];
+
   return (
-    <div className="py-4">
-      <h2 className="mb-3">Painel</h2>
+    <div>
+      <CabecalhoPagina
+        sobretitulo={`PAINEL · ${usuario?.perfil ?? ''}`}
+        titulo={`Olá, ${primeiroNome}.`}
+      />
 
       {carregando ? (
         <div className="spinner-border" role="status" />
       ) : erro ? (
         <Alert variant="danger">{erro}</Alert>
       ) : (
-        <>
-          <div className="row g-3 mb-4">
-            <div className="col-12 col-md-4">
-              <Card title="Solicitadas">
-                <p className="display-6 mb-0">{solicitadas}</p>
+        <div className="row g-4">
+          {indicadores.map((i) => (
+            <div key={i.rotulo} className="col-12 col-md-4">
+              <Card title={`Bancas ${i.rotulo.toLowerCase()}`}>
+                <span className="bt-contador-numero" style={{ fontSize: '3.5rem' }}>
+                  {String(i.valor).padStart(2, '0')}
+                </span>
               </Card>
             </div>
-            <div className="col-12 col-md-4">
-              <Card title="Confirmadas">
-                <p className="display-6 mb-0">{confirmadas}</p>
-              </Card>
-            </div>
-            <div className="col-12 col-md-4">
-              <Card title="Realizadas">
-                <p className="display-6 mb-0">{realizadas}</p>
-              </Card>
-            </div>
-          </div>
+          ))}
 
-          <Card title="Próximas ações">
-            {acoes.length === 0 ? (
-              <p className="mb-0">Nenhuma ação pendente</p>
-            ) : (
-              <ul className="list-group">
-                {acoes.map((a) => (
-                  <li key={a.texto} className="list-group-item">
-                    <Link to={a.caminho}>{a.texto}</Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </>
+          <div className="col-12">
+            <Card title="Próximas ações">
+              {acoes.length === 0 ? (
+                <p className="text-muted mb-0">Nenhuma ação pendente.</p>
+              ) : (
+                <div className="d-flex flex-column gap-2">
+                  {acoes.map((a) => (
+                    <Link key={a.texto} to={a.caminho} className="bt-item">
+                      <span className="d-flex justify-content-between align-items-center gap-2 w-100">
+                        <span className="fw-bold">{a.texto}</span>
+                        <span aria-hidden="true">→</span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </Card>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -9,19 +9,16 @@ interface SidebarProps {
   itens: MenuItem[];
 }
 
+// Menu principal: na direção 2 ele fica no topo, como uma linha de "pílulas".
 export default function Sidebar({ itens }: SidebarProps) {
   return (
-    <nav className="nav flex-column gap-1">
+    <nav className="bt-menu" aria-label="Menu principal">
       {itens.map((item) => (
         <NavLink
           key={item.caminho}
           to={item.caminho}
           className={({ isActive }) =>
-            `nav-link rounded ${
-              isActive
-                ? 'bg-white bg-opacity-10 text-white fw-semibold'
-                : 'text-white-50'
-            }`
+            `bt-menu-link ${isActive ? 'active' : ''}`.trim()
           }
         >
           {item.rotulo}
