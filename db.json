@@ -48,7 +48,7 @@
         {
             "id": 6,
             "nome": "Fernanda Costa",
-            "email": "fernanda.costa@pucgo.edu.br",
+            "email": "fernanda.costa@ufg.edu.br",
             "senha": "123",
             "perfil": "PROFESSOR",
             "ativo": true,
