@@ -17,6 +17,7 @@ import { tccService } from '../services/tccService';
 import Alert from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
+import CabecalhoPagina from '../components/CabecalhoPagina';
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Modal from '../components/Modal';
@@ -85,7 +86,8 @@ export default function AvaliacaoBanca() {
       setParticipacoes(
         lista.filter(
           (p) =>
-            p.banca.status === 'CONFIRMADA' || p.banca.status === 'REALIZADA'
+            p.membro.statusConvite === 'ACEITO' &&
+            (p.banca.status === 'CONFIRMADA' || p.banca.status === 'REALIZADA')
         )
       );
     } catch {
@@ -194,8 +196,11 @@ export default function AvaliacaoBanca() {
   }
 
   return (
-    <div className="py-4">
-      <h2 className="mb-3">Avaliações de banca</h2>
+    <div>
+      <CabecalhoPagina
+        sobretitulo={`PROFESSOR · ${participacoes.filter((p) => !p.avaliacao && p.banca.status === 'CONFIRMADA').length} BANCA(S) AGUARDANDO SUA NOTA`}
+        titulo="Avaliações"
+      />
 
       {sucesso && <Alert variant="success">{sucesso}</Alert>}
 
@@ -208,24 +213,23 @@ export default function AvaliacaoBanca() {
           Você não participa de nenhuma banca confirmada.
         </Alert>
       ) : (
-        participacoes.map((p) => (
-          <div key={p.membro.id} className="mb-3">
-            <Card title={p.tcc.titulo}>
-              <p className="mb-2">
-                <strong>Data:</strong>{' '}
-                {new Date(p.banca.dataHoraInicio).toLocaleString('pt-BR')}
+        <div className="row g-4">
+        {participacoes.map((p) => (
+          <div key={p.membro.id} className="col-12 col-lg-6">
+            <Card title={`Banca #${p.banca.id}`}>
+              <h2 className="fs-4 mb-2">{p.tcc.titulo}</h2>
+              <p className="bt-mono small mb-3">
+                {new Date(p.banca.dataHoraInicio).toLocaleString('pt-BR', {
+                  dateStyle: 'short',
+                  timeStyle: 'short',
+                })}{' '}
+                · {p.banca.duracaoMinutos} MIN · {p.banca.modalidade}
               </p>
-              <div className="d-flex align-items-center gap-2 mb-3">
-                <span>
-                  <strong>Seu papel:</strong>{' '}
-                  <Badge variant="secondary">{p.membro.papel}</Badge>
-                </span>
-                <span>
-                  <strong>Status:</strong>{' '}
-                  <Badge variant={corStatusBanca(p.banca.status)}>
-                    {p.banca.status}
-                  </Badge>
-                </span>
+              <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span className="bt-tag">{p.membro.papel}</span>
+                <Badge variant={corStatusBanca(p.banca.status)}>
+                  {p.banca.status}
+                </Badge>
               </div>
 
               {p.membro.papel === 'SUPLENTE' && (
@@ -235,26 +239,31 @@ export default function AvaliacaoBanca() {
               )}
 
               {p.avaliacao ? (
-                <div>
-                  <p className="mb-1">
-                    <strong>Sua nota:</strong> {p.avaliacao.nota}
-                  </p>
-                  <p className="mb-1">
-                    <strong>Parecer:</strong> {p.avaliacao.parecer}
-                  </p>
-                  <p className="mb-0">
-                    <strong>Exige correções:</strong>{' '}
-                    {p.avaliacao.exigeCorrecoes ? 'Sim' : 'Não'}
-                  </p>
+                <div className="d-flex gap-3 align-items-start p-3 rounded" style={{ background: 'var(--bt-fundo)' }}>
+                  <span
+                    className="fw-bold"
+                    style={{ fontFamily: 'var(--bt-fonte-titulo)', fontSize: 40, lineHeight: 1 }}
+                  >
+                    {p.avaliacao.nota.toFixed(1)}
+                  </span>
+                  <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                    <div className="small">"{p.avaliacao.parecer}"</div>
+                    <div className="bt-mono small text-muted mt-1">
+                      EXIGE CORREÇÕES: {p.avaliacao.exigeCorrecoes ? 'SIM' : 'NÃO'}
+                    </div>
+                  </div>
                 </div>
               ) : (
                 p.banca.status === 'CONFIRMADA' && (
-                  <Button onClick={() => abrirAvaliacao(p)}>Avaliar</Button>
+                  <Button className="w-100 py-2" onClick={() => abrirAvaliacao(p)}>
+                    Avaliar banca →
+                  </Button>
                 )
               )}
             </Card>
           </div>
-        ))
+        ))}
+        </div>
       )}
 
       <Modal

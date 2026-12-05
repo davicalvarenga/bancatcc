@@ -1,13 +1,25 @@
 import { request } from './api';
 import type { Banca, BancaDetalhada, NovaBanca } from '../models/Banca';
+import type { Sala } from '../models/Sala';
+import type { Tcc } from '../models/Tcc';
 
 export const bancaService = {
   listar: () => request<Banca[]>('/bancas'),
 
-  listarDetalhado: () =>
-    request<BancaDetalhada[]>(
-      '/bancas?_expand=tcc&_expand=sala&_sort=dataHoraInicio&_order=asc'
-    ),
+  // A sala é juntada aqui em vez de usar _expand=sala: banca remota não tem
+  // salaId, e o _expand do JSON Server responde erro 500 nesse caso.
+  listarDetalhado: async (): Promise<BancaDetalhada[]> => {
+    const [bancas, salas] = await Promise.all([
+      request<(Banca & { tcc: Tcc })[]>(
+        '/bancas?_expand=tcc&_sort=dataHoraInicio&_order=asc'
+      ),
+      request<Sala[]>('/salas'),
+    ]);
+    return bancas.map((b) => ({
+      ...b,
+      sala: salas.find((s) => s.id === b.salaId),
+    }));
+  },
 
   listarPorTcc: (tccId: number) => request<Banca[]>(`/bancas?tccId=${tccId}`),
 

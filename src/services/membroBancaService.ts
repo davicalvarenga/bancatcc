@@ -1,5 +1,9 @@
 import { request } from './api';
-import type { MembroBanca, NovoMembroBanca } from '../models/MembroBanca';
+import type {
+  MembroBanca,
+  NovoMembroBanca,
+  StatusConvite,
+} from '../models/MembroBanca';
 
 export const membroBancaService = {
   listarPorBanca: (bancaId: number) =>
@@ -12,5 +16,17 @@ export const membroBancaService = {
     request<MembroBanca>('/membrosBanca', {
       method: 'POST',
       body: JSON.stringify(dados),
+    }),
+
+  responderConvite: (
+    id: number,
+    statusConvite: Exclude<StatusConvite, 'PENDENTE'>
+  ) =>
+    request<MembroBanca>(`/membrosBanca/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        statusConvite,
+        respondidoEm: new Date().toISOString(),
+      }),
     }),
 };
